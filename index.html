@@ -37,7 +37,7 @@ nav button{background:transparent;color:#dfeadb;border-radius:12px 12px 0 0;font
 nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
 </style>
 <header>
-<div class="wrap hd"><div><h1>식단·운동</h1><div class="say" id="say">안녕!</div><div id="sync">저장: 이 기기</div></div><svg class="ill" id="ill" viewBox="0 0 220 120" aria-hidden="true">
+<div class="wrap hd"><div><h1>식단·운동</h1><div class="say" id="say">안녕!</div><div class="hrow"><a class="applink" id="appLink" href="https://shjw1021.github.io/fit-log/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>웹 앱 열기</span></a><div id="sync">저장: 이 기기</div></div></div><svg class="ill" id="ill" viewBox="0 0 220 120" aria-hidden="true">
 <g stroke="var(--ol)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
 <path d="M38 22c-6 6 6 10 0 16M54 18c-6 6 6 10 0 16M70 22c-6 6 6 10 0 16" fill="none"/>
 <path d="M20 58h100a50 44 0 0 1-100 0z" fill="var(--lav)"/>
@@ -308,6 +308,11 @@ details.notes summary h3::after{content:" ＋";color:var(--mut)}details.notes[op
 td button{box-shadow:none;border:2px solid var(--ol);color:var(--ink);background:var(--peach)}
 .dayNav button,#wkPrev,#wkNext{border-radius:50%}
 a{color:inherit}
+.hd{flex-wrap:nowrap!important;gap:8px}.ill{width:min(40vw,210px)!important}
+.hrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}.hrow #sync{margin:0}
+.applink{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 12px;border:2px solid var(--ol);border-radius:999px;background:var(--card);box-shadow:2px 2px 0 var(--sh);text-decoration:none;font-size:14px;color:var(--ink)}
+.applink svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.applink:active{transform:translate(2px,2px);box-shadow:none}
 .say{position:relative;display:inline-block;margin:10px 0 2px;background:var(--card);border:2px solid var(--ol);border-radius:16px;padding:6px 12px;font-size:15px;line-height:1.35;box-shadow:2px 2px 0 var(--sh);max-width:min(50vw,340px)}
 .say::after{content:"";position:absolute;right:-8px;top:50%;width:12px;height:12px;background:var(--card);border-right:2px solid var(--ol);border-top:2px solid var(--ol);transform:translateY(-50%) rotate(45deg)}
 .hd > div{display:flex;flex-direction:column;align-items:flex-start}
@@ -549,6 +554,7 @@ $('#syImp').onclick=async()=>{let t=$('#syBox').value.trim(),inc;
  profile=L('profile')||profile;custom=L('custom')||[];weights=L('weights')||[];plan=L('plan')||plan;wset=Object.assign(wset,L('wset')||{});
  for(const k in logs)delete logs[k];for(const k in wlogs)delete wlogs[k];logs[day]=L('log-'+day)||[];
  $('#syBox').value='';$('#syMsg').textContent=`합쳤어요: ${cnt(inc)}.`;all();toast('기록을 합쳤어요')};
+if(location.hostname.endsWith('github.io')){$('#appLink').href='https://claude.ai/artifact/47HpUjt8UvsZCDTS1utaCX';$('#appLink span').textContent='Claude 앱 열기'}
 $('#syWhere').textContent=synced?'지금 이 앱: claude.ai (계정에 저장)':(location.hostname.endsWith('github.io')?'지금 이 앱: GitHub 웹 (이 브라우저에 저장)':'지금 이 앱: 이 기기에 저장');
 
 /* ---------- foods ---------- */
