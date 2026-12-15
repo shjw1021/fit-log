@@ -2,7 +2,7 @@
 
 ## 구조
 - 앱 전체가 `index.html` 하나에 있다(HTML·CSS·JS 인라인, 빌드 없음). 외부 리소스는 Google Fonts(IBM Plex Sans KR)뿐이다.
-- 스크립트는 `<body>` 끝의 `{ ... }` 블록 하나다. 섹션 순서: 음식 데이터(`RAW`) → 저장소 → 목표 계산(`targets`) → 오늘 기록 → 맞춤 식단(`genPlan`, `solve`) → 목표 설정 → 음식 DB → 운동(`EXR`, `DT`, `splitFor`, `dose`, `workoutFor`) → 라우팅 → 계정 동기화.
+- 스크립트는 `<body>` 끝의 `{ ... }` 블록 하나다. 섹션 순서: 음식 데이터(`RAW`) → 저장소 → 목표 계산(`targets`) → 오늘 기록 → 맞춤 식단(`genPlan`, `solve`) → 목표 설정 → 기록 동기화(`collectAll`, `mergeVal`) → 음식 DB → 운동(`EXR`, `DT`, `splitFor`, `dose`, `workoutFor`) → 라우팅 → 계정 동기화.
 - 탭은 hash 라우팅을 쓴다: `#today`, `#workout`, `#plan`, `#goal`, `#foods`.
 
 ## 데이터 (호환성 유지 필수)
@@ -11,8 +11,12 @@
 - 식단 기록 항목 `{id,n,g,m,k,C,P,F,Na,at}`, 운동 기록 `{d:{종목명:1}, kg:{종목명:'60'}}`. 필드를 추가하는 건 괜찮지만, 이름을 바꾸거나 없애면 기존 기록이 깨진다.
 - 운동 기록은 종목 이름으로 연결되므로, `EXR`의 종목 이름을 바꾸면 과거 체크·중량이 끊긴다.
 
+## 동기화
+- claude.ai 아티팩트와 GitHub Pages(https://shjw1021.github.io/fit-log/)는 저장소가 달라 자동 동기화가 안 된다. 목표 설정 탭의 내보내기/가져오기(`FITLOG1` + JSON)로 합친다. 기록은 id·날짜·이름 기준 합집합, 프로필·설정은 가져온 쪽 우선.
+- 저장 키나 기록 형식을 바꾸면 `KEYRE`와 `mergeVal`도 함께 고친다.
+
 ## 배포
-- claude.ai 아티팩트 slug: `192c3e51-165e-45ee-b00c-a91a93dc48b8` ("식단·운동 관리"). 수정한 뒤에는 같은 slug로 `index.html`을 다시 게시하고, capabilities(`db`, `user`)는 유지한다.
+- claude.ai 아티팩트 slug: `192c3e51-165e-45ee-b00c-a91a93dc48b8` ("식단·운동 관리"). 수정한 뒤에는 GitHub `main`에 커밋·푸시하고(Pages 자동 반영), 같은 slug로 `index.html`을 다시 게시하고, capabilities(`db`, `user`)는 유지한다.
 - 커밋 메시지는 한국어로 짧게 쓴다.
 
 ## 규칙

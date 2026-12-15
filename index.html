@@ -194,6 +194,14 @@ main{padding:20px 0 60px}.view{display:none}.view.on{display:block}
 <div class="row" style="margin-top:10px"><input id="wV" type="number" step="0.1" placeholder="체중 kg" style="flex:1 1 120px" inputmode="decimal"><input id="wD" type="date" style="flex:1 1 150px"><button id="wAdd">기록</button></div>
 <div id="wProg"></div><div id="wList"></div></div>
 </div>
+<div class="card" style="margin-top:16px"><h3>기록 동기화 (claude.ai ↔ GitHub 웹)</h3>
+<div class="mut" id="syWhere" style="margin-top:4px"></div>
+<p style="margin:8px 0;font-size:15px">한쪽 앱에서 <b>내보내기</b>로 코드를 복사하고, 다른 앱에 붙여넣은 뒤 <b>가져와서 합치기</b>를 누르세요. 두 앱의 식단·운동·체중 기록이 합쳐져요. 같은 기록은 한 번만 남아요.</p>
+<div class="row"><button id="syExp">내보내기 (코드 복사)</button><button class="ghost" id="syImp">가져와서 합치기</button></div>
+<textarea id="syBox" rows="3" placeholder="여기에 동기화 코드를 붙여넣으세요 (FITLOG1로 시작)" style="width:100%;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink);font:13px/1.4 monospace;resize:vertical"></textarea>
+<div class="mut" id="syMsg"></div>
+<div class="mut" style="margin-top:6px">합칠 때 프로필·운동 설정은 가져온 쪽으로 맞춰져요. 한쪽에서 지운 기록은 다른 쪽에서 자동으로 지워지지 않아요.</div>
+</div>
 </section>
 
 <style>
@@ -424,6 +432,30 @@ $('#wAdd').onclick=()=>{const v=+$('#wV').value,d=$('#wD').value;if(!(v>0)||!d)r
  if(profile&&d===ds(new Date())){profile.w=r1(v);$('#gW').value=profile.w;save('profile',profile)}$('#wV').value='';renderGoal()};
 $('#wList').onclick=e=>{const b=e.target.closest('[data-wd]');if(!b)return;const prev=weights.slice();weights=weights.filter(w=>w.d!==b.dataset.wd);save('weights',weights);renderGoal();toast('체중 기록 삭제',()=>{weights=prev;save('weights',weights);renderGoal()})};
 
+/* ---------- data sync (export / import) ---------- */
+const KEYRE=/^(profile|custom|weights|plan|wset|log-\d{4}-\d\d-\d\d|wo-\d{4}-\d\d-\d\d)$/;
+async function collectAll(){const out={};
+ try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('diet:')&&KEYRE.test(k.slice(5)))out[k.slice(5)]=JSON.parse(localStorage.getItem(k))}}catch(e){}
+ if(synced){try{const s=await db.collection('data/users/'+uid).get();for(const d of s.docs){const id=d.id||(d.ref&&d.ref.id);if(id&&KEYRE.test(id))out[id]=JSON.parse(d.data().v)}}catch(e){}}
+ return out}
+function mergeVal(k,cur,inc){
+ if(k.startsWith('log-')){const m=new Map((cur||[]).map(e=>[e.id,e]));for(const e of inc||[])m.set(e.id,e);return [...m.values()].sort((a,b)=>(a.at||0)-(b.at||0))}
+ if(k.startsWith('wo-'))return {d:Object.assign({},cur&&cur.d,inc&&inc.d),kg:Object.assign({},cur&&cur.kg,inc&&inc.kg)};
+ if(k==='custom'){const m=new Map((cur||[]).map(f=>[f.n,f]));for(const f of inc||[])m.set(f.n,f);return [...m.values()]}
+ if(k==='weights'){const m=new Map((cur||[]).map(w=>[w.d,w]));for(const w of inc||[])m.set(w.d,w);return [...m.values()]}
+ return inc}
+const cnt=o=>{const ks=Object.keys(o);return `식단 ${ks.filter(k=>k.startsWith('log-')&&o[k].length).length}일 · 운동 ${ks.filter(k=>k.startsWith('wo-')).length}일 · 체중 ${(o.weights||[]).length}건`};
+$('#syExp').onclick=async()=>{const all=await collectAll(),code='FITLOG1'+JSON.stringify({at:Date.now(),data:all});
+ $('#syBox').value=code;try{await navigator.clipboard.writeText(code);$('#syMsg').textContent=`복사했어요 (${cnt(all)}). 다른 앱의 목표 설정 탭 → 기록 동기화 칸에 붙여넣고 "가져와서 합치기"를 누르세요.`}
+ catch(e){$('#syBox').select();$('#syMsg').textContent='자동 복사가 막혔어요. 아래 칸의 코드를 길게 눌러 전체 선택 후 복사하세요.'}};
+$('#syImp').onclick=async()=>{let t=$('#syBox').value.trim(),inc;
+ try{if(!t.startsWith('FITLOG1'))throw 0;inc=JSON.parse(t.slice(7)).data;if(!inc||typeof inc!=='object')throw 0}catch(e){$('#syMsg').textContent='동기화 코드가 아니에요. "FITLOG1"로 시작하는 코드를 통째로 붙여넣어 주세요.';return}
+ let n=0;for(const k of Object.keys(inc)){if(!KEYRE.test(k))continue;let cur=L(k);if(synced){try{const v=await rd(k);if(v!==undefined)cur=v}catch(e){}}save(k,mergeVal(k,cur,inc[k]));n++}
+ profile=L('profile')||profile;custom=L('custom')||[];weights=L('weights')||[];plan=L('plan')||plan;wset=Object.assign(wset,L('wset')||{});
+ for(const k in logs)delete logs[k];for(const k in wlogs)delete wlogs[k];logs[day]=L('log-'+day)||[];
+ $('#syBox').value='';$('#syMsg').textContent=`합쳤어요: ${cnt(inc)}.`;all();toast('기록을 합쳤어요')};
+$('#syWhere').textContent=synced?'지금 이 앱: claude.ai (계정에 저장)':(location.hostname.endsWith('github.io')?'지금 이 앱: GitHub 웹 (이 브라우저에 저장)':'지금 이 앱: 이 기기에 저장');
+
 /* ---------- foods ---------- */
 $('#cC').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
 function renderFoods(){
@@ -570,7 +602,7 @@ all();
  for(const k of keys){const v=await rd(k);const lv=(k.startsWith('log-')||k.startsWith('wo-'))?L(k):loc[k];
   if(v!==undefined){SL(k,v);if(k==='profile')profile=v;else if(k==='custom')custom=v;else if(k==='weights')weights=v;else if(k==='plan')plan=v;else if(k==='wset')wset=Object.assign(wset,v);else if(k.startsWith('wo-'))wlogs[day]=v;else logs[day]=v}
   else if(lv!==undefined&&lv!==null&&!(Array.isArray(lv)&&!lv.length))await dref(k).set({v:JSON.stringify(lv)})}
- synced=true;$('#sync').textContent='저장: 내 계정에 동기화';all();
+ synced=true;$('#sync').textContent='저장: 내 계정에 동기화';$('#syWhere').textContent='지금 이 앱: claude.ai (계정에 저장)';all();
 }catch(e){}})();
 }
 </script>
