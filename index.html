@@ -76,13 +76,6 @@ main{padding:20px 0 60px}.view{display:none}.view.on{display:block}
 <section class="view" id="v-today">
 <div class="dayNav"><button class="ghost" id="dPrev" aria-label="이전 날">◀</button><b id="dLbl"></b><button class="ghost" id="dNext" aria-label="다음 날">▶</button><button class="ghost" id="dToday">오늘</button></div>
 <div id="todayWo"></div>
-<div class="card hero">
-<div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 999"/></svg>
-<div class="in"><span class="mut" id="ringTop">남은 칼로리</span><span class="big" id="ringNum"></span><span class="mut" id="ringSub"></span></div></div>
-<div><div class="bars" id="bars"></div>
-<div style="margin-top:18px"><div class="split" id="split"></div><div class="legend" id="splitLg"></div></div></div>
-</div>
-
 <style>
 .add{margin-top:20px}
 #res{display:grid;gap:6px;margin-top:10px}
@@ -94,9 +87,10 @@ main{padding:20px 0 60px}.view{display:none}.view.on{display:block}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
 <div class="card add">
-<div><input id="q" placeholder="음식 검색" autocomplete="off"></div>
+<h3 style="margin-bottom:10px">뭐 먹었어요?</h3><div class="row" style="flex-wrap:nowrap"><input id="q" placeholder="예: 점심 김치찌개랑 밥 한 공기" autocomplete="off" style="flex:1"><button id="qGo" style="flex:none">분석</button></div>
 <div id="res"></div>
 <div id="autoRes"></div>
+<div id="parse"></div>
 <div id="pick">
 <b id="pkName"></b> <span class="mut" id="pkInfo"></span>
 <div class="chips" id="pkQuick" style="margin-top:10px"></div>
@@ -105,6 +99,14 @@ main{padding:20px 0 60px}.view{display:none}.view.on{display:block}
 <div class="mut" id="pkPrev"></div>
 <div class="row" style="margin-top:10px"><button id="pkAdd">기록에 추가</button><button class="ghost" id="pkX">취소</button></div>
 </div>
+</div>
+
+<div class="card coach" id="coach"></div>
+<div class="card hero">
+<div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 999"/></svg>
+<div class="in"><span class="mut" id="ringTop">남은 칼로리</span><span class="big" id="ringNum"></span><span class="mut" id="ringSub"></span></div></div>
+<div><div class="bars" id="bars"></div>
+<div style="margin-top:18px"><div class="split" id="split"></div><div class="legend" id="splitLg"></div></div></div>
 </div>
 
 <style>
@@ -312,6 +314,26 @@ details.notes summary h3::after{content:" ＋";color:var(--mut)}details.notes[op
 td button{box-shadow:none;border:2px solid var(--ol);color:var(--ink);background:var(--peach)}
 .dayNav button,#wkPrev,#wkNext{border-radius:50%}
 a{color:inherit}
+.add h3{font-size:22px}
+.coach{margin-top:16px;display:grid;gap:14px}
+.lights{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.lt{display:grid;justify-items:center;gap:2px;text-align:center}.lt i{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--ol);box-shadow:2px 2px 0 var(--sh)}
+.lt.g i{background:var(--cF)}.lt.y i{background:var(--cC)}.lt.r i{background:var(--cP);animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{50%{transform:scale(1.12)}}
+.lt b{font-size:14px;font-weight:400}.lt span{font-size:13px;color:var(--mut)}.lt.r span{color:var(--ink);font-weight:700}
+.cau{list-style:none;margin:0;padding:0;display:grid;gap:6px}.cau li{padding:8px 12px 8px 30px;border-radius:12px;border:2px solid var(--ol);font-size:15px;position:relative;background:var(--card)}
+.cau li::before{content:"";position:absolute;left:10px;top:50%;width:11px;height:11px;border-radius:50%;transform:translateY(-50%);border:1.5px solid var(--ol)}
+.cau li.r{background:var(--peach)}.cau li.r::before{background:var(--cP)}.cau li.y{background:var(--butter)}.cau li.y::before{background:var(--cC)}.cau li.g{background:var(--mint)}.cau li.g::before{background:var(--cF)}
+.rh{display:flex;align-items:baseline;gap:10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.opt{border:2px solid var(--ol);border-radius:16px;padding:10px 12px;background:var(--sky);display:grid;gap:6px}
+.oi{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:15px}.oi b{font-weight:400;color:var(--mut)}.ok{font-size:14px;color:var(--mut)}.opt button{min-height:40px}
+.ai{border-top:2px dashed color-mix(in srgb,var(--ol) 30%,transparent);padding-top:12px;font-size:15px}.ai ul{margin:6px 0 0;padding-left:18px}
+.pz{display:grid;gap:8px;margin-top:12px;padding:12px;border:2px solid var(--ol);border-radius:16px;background:var(--sky)}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 76px 14px 70px 36px;gap:6px;align-items:center}.pr input{min-height:38px;text-align:end;padding:0 8px}.pk{text-align:end;font-size:14px;color:var(--mut)}
+.pr .px{min-height:36px;width:36px;padding:0;box-shadow:none;border:0;background:transparent;color:var(--mut);font-size:20px}
+.pr.unk{grid-template-columns:minmax(0,1fr) auto}.pr.unk .pn{color:var(--mut)}.pr.unk button{min-height:36px}
+.ptot{font-size:15px;padding-top:4px}
 #res button.auto{justify-content:flex-start;align-items:center;gap:8px;background:var(--butter)!important}#res button.auto svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 #autoRes{display:grid;gap:8px;margin-top:8px}.ar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--ol);border-radius:14px;background:var(--mint)}.ar small{display:block;color:var(--mut);font-size:13px}
 .tag{display:inline-block;font-size:12px;line-height:1.5;padding:0 7px;border:1.5px solid var(--ol);border-radius:999px;background:var(--butter);vertical-align:2px;font-family:"Gowun Dodum",sans-serif}
@@ -444,7 +466,7 @@ function renderToday(){
  $('#split').innerHTML=s.k?parts.map(p=>`<div style="width:${p[1]/mk*100}%;background:${p[2]}"></div>`).join(''):'<div style="width:100%;background:var(--line)"></div>';
  const tk=t.C*4+t.P*4+t.F*9;
  $('#splitLg').innerHTML=parts.map((p,i)=>`<span><i style="background:${p[2]}"></i>${p[0]} ${s.k?r0(p[1]/mk*100):0}% <span>(목표 ${r0([t.C*4,t.P*4,t.F*9][i]/tk*100)}%)</span></span>`).join('');
- renderTodayWo();
+ renderTodayWo();renderCoach();
  $('#meals').innerHTML=MEALS.map((m,mi)=>{const it=list.filter(e=>e.m===m),ms=sum(it);
   return `<div class="card meal m${mi}"><h3>${MI[mi]}${m}<span>${r0(ms.k)} kcal</span></h3>${it.length?it.map(e=>`<div class="it"><div>${esc(e.n)} <span class="mut">${r0(e.g)}g</span><small>${r0(e.k)}kcal · 탄 ${r1(e.C)} · 단 ${r1(e.P)} · 지 ${r1(e.F)}g</small></div><button data-del="${esc(e.id)}" aria-label="삭제">×</button></div>`).join(''):'<div class="empty">비어 있음</div>'}</div>`}).join('');
 }
@@ -457,7 +479,7 @@ function addEntries(d,items){const cur=(logs[d]||[]).slice();for(const x of item
 
 /* search & pick */
 function defMeal(){const h=new Date().getHours()+new Date().getMinutes()/60;return h<10.5?'아침':h<15?'점심':h<17.5?'간식':'저녁'}
-$('#q').oninput=()=>{const q=$('#q').value.trim();if(!q){$('#res').innerHTML='';return}
+$('#q').oninput=()=>{const q=$('#q').value.trim();if(!q||/[,，+]|랑|하고|그리고|\s.*\s/.test(q)||q.length>14){$('#res').innerHTML='';return}
  const r=foods().filter(f=>f.n.includes(q)||f.c.includes(q)).slice(0,8);
  $('#res').innerHTML=(r.length?r.map(f=>`<button data-f="${esc(f.n)}">${esc(f.n)}<span>${r0(f.k*myServ(f)/100)}kcal / ${myServ(f)}g</span></button>`).join(''):'')+`<button class="auto" data-auto="${esc(q)}"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>'${esc(q)}' 영양성분 자동 검색</button>`;$('#autoRes').innerHTML=''};
 $('#res').onclick=e=>{const a=e.target.closest('[data-auto]');if(a){autoFind(a.dataset.auto);return}const b=e.target.closest('[data-f]');if(!b)return;openPick(fd(b.dataset.f))};
@@ -758,17 +780,6 @@ const BADGE=[['첫 기록','var(--butter)','star',s=>s.act.size>=1],['3일 연�
 function renderStickers(){const s=stats(),got=BADGE.filter(b=>b[3](s)).length;
  $('#stk').innerHTML=`<h3>스티커 <span class="pill">${got}/${BADGE.length}</span></h3><div class="stk">${BADGE.map(b=>`<div class="${b[3](s)?'':'lock'}">${STK(b[1],SP[b[2]])}<span>${b[0]}</span></div>`).join('')}</div>`}
 
-/* ---------- routing ---------- */
-const VIEWS=['today','workout','plan','goal','foods'];
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
- for(const x of VIEWS)document.getElementById('v-'+x).classList.toggle('on',x===v);
- for(const b of $('#nav').children)b.setAttribute('aria-current',b.dataset.v===v);
- ({today:renderToday,workout:renderWorkoutAll,plan:renderPlan,goal:renderGoal,foods:renderFoods})[v]()}
-$('#nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)location.hash=b.dataset.v};
-addEventListener('hashchange',route);
-function all(){$('#sample').style.display=profile?'none':'block';fillGoal();renderToday();route()}
-all();
-
 /* ---------- nutrition auto search ---------- */
 let sampleFn=null,sampleWeb=false,lastAuto=[];
 const num=(x,mx)=>{const v=Number(x);return isFinite(v)&&v>=0?Math.min(v,mx):0};
@@ -788,6 +799,132 @@ $('#autoRes').onclick=e=>{const b=e.target.closest('[data-ai]');if(!b)return;con
 $('#cAuto').onclick=async()=>{const q=$('#cN').value.trim();if(!q){$('#cN').focus();return}$('#cMsg').textContent='찾는 중…';let r=[];try{r=await lookupFood(q)}catch(e){}
  if(!r.length){$('#cMsg').textContent='못 찾았어요';return}const f=r[0];$('#cN').value=f.n;$('#cC').value=f.c;$('#cS').value=f.s;$('#cK').value=r1(f.k);$('#cCa').value=r1(f.C);$('#cP').value=r1(f.P);$('#cF').value=r1(f.F);$('#cNa').value=f.Na;$('#cMsg').textContent=f.src?`출처: ${f.src}`:''};
 (async()=>{try{if(typeof claude==='undefined')return;const sm=await claude.use('sample');if(!sm)return;sampleFn=sm;try{const l=await sm.limits();sampleWeb=!!(l&&l.webSearch)}catch(e){}}catch(e){}})();
+
+/* ---------- smart diet: free-text parse, live coach, next-meal picks ---------- */
+const ALIAS={'흰쌀밥':'백미밥','쌀밥':'백미밥','공깃밥':'백미밥','밥':'백미밥','계란':'달걀(삶은)','달걀':'달걀(삶은)','흰자':'달걀 흰자','닭가슴살':'닭가슴살(구운)','고구마':'고구마(찐)','감자':'감자(찐)','단호박':'단호박(찐)','오트밀':'오트밀(건조)','귀리':'오트밀(건조)','요거트':'그릭요거트(무가당)','요구르트':'그릭요거트(무가당)','프로틴':'훼이 프로틴','단백질쉐이크':'훼이 프로틴','쉐이크':'훼이 프로틴','커피':'아메리카노','라떼':'카페라떼','치킨':'후라이드 치킨','김치':'배추김치','연어':'연어(구운)','고등어':'고등어구이','소고기':'소고기 우둔(구운)','돼지고기':'돼지 안심(구운)','삼겹살':'삼겹살구이','브로콜리':'브로콜리(데친)','샐러드':'샐러드 채소','파스타':'통밀 파스타(삶은)','메밀':'메밀국수(삶은)','소바':'메밀국수(삶은)','새우':'새우(삶은)','참치':'참치캔(살코기)','버섯':'버섯구이','양배추':'양배추(데친)','시금치':'시금치나물','치즈':'슬라이스 치즈','땅콩버터':'땅콩버터','견과':'아몬드'};
+const KNUM={'반':.5,'한':1,'하나':1,'두':2,'둘':2,'세':3,'셋':3,'네':4,'넷':4,'다섯':5};
+const MEALW=[['아침','아침'],['점심','점심'],['저녁','저녁'],['간식','간식'],['야식','간식'],['브런치','아침']];
+const base=n=>n.replace(/\(.*?\)/g,'').replace(/\s/g,'');
+function findFood(part){const p=part.replace(/\s/g,'');let best=null,bl=0;
+ for(const f of foods()){const b=base(f.n);if(b.length>=2&&p.includes(b)&&b.length>bl){best=f;bl=b.length}}
+ for(const a in ALIAS){if(p.includes(a)&&a.length>bl){const f=fd(ALIAS[a]);if(f){best=f;bl=a.length}}}
+ return best}
+function qtyGrams(part,f){const p=part.replace(/\s/g,'');
+ let m=p.match(/(\d+(?:\.\d+)?)(kg|g|그램|ml|㎖|cc)/i);if(m){const v=+m[1];return Math.round(/kg/i.test(m[2])?v*1000:v)}
+ m=p.match(/(\d+(?:\.\d+)?|반|한|하나|두|둘|세|셋|네|넷|다섯)(개|공기|그릇|인분|장|줄|잔|캔|봉지?|스쿱|조각|컵|큰술|숟가락|줌|모|접시|팩)?/);
+ if(m&&(m[2]||/\d/.test(m[1]))){const n=KNUM[m[1]]??+m[1];if(n>0){if(f.u&&m[2]&&(m[2].startsWith(f.u)||f.u.startsWith(m[2])))return Math.round(n*f.ug);if(f.u&&!m[2])return Math.round(n*f.ug);return Math.round(n*(f.u&&CNT.includes(f.u)?f.ug:myServ(f)))}}
+ if(/반/.test(p))return Math.round(myServ(f)/2);
+ return f.u&&CNT.includes(f.u)?f.ug:myServ(f)}
+function parseLocal(text){let meal=null;const items=[],unknown=[];
+ for(let part of text.split(/\s*(?:,|，|\n|\+|그리고|이랑|랑|하고|및|&)\s*/)){part=part.trim();if(!part)continue;
+  for(const[w,m]of MEALW)if(part.includes(w)){meal=meal||m;part=part.replace(w,'').replace(/^(에|으로|로|는|은)\s*/,'').trim()}
+  if(!part)continue;const f=findFood(part);if(!f){unknown.push(part);continue}
+  items.push({n:f.n,g:qtyGrams(part,f),per:{k:f.k,C:f.C,P:f.P,F:f.F,Na:f.Na}})}
+ return {items,unknown,meal}}
+async function parseAI(text){const k=r1(cl(targets(profile).kcal/2000,.7,1.4));
+ const dbl=foods().map(f=>`${f.n}|${f.k},${f.C},${f.P},${f.F},${f.Na}|${f.s}`).join('\n');
+ const r=await sampleFn.json(`사용자가 먹은 음식을 적은 문장을 음식별로 나눠 중량과 영양성분을 정해줘.
+문장: "${text}"
+음식 DB (이름|100g당 kcal,탄수g,단백질g,지방g,나트륨mg|기본 1회량g):
+${dbl}
+규칙: DB에 있는 음식이면 DB 이름과 100g당 값을 그대로 써. 없으면 식품의약품안전처 식품영양성분 DB 기준으로 100g당 값을 추정해. 양이 적혀 있지 않으면 기본 1회량 × ${k}(이 사용자의 배율)로 하고, 공기·개·그릇 같은 단위는 상식적인 g으로 바꿔. 국·찌개·탕은 국물 포함 1인분 기준이야. 아침/점심/저녁/간식(야식은 간식)이 언급되면 m에 넣고 없으면 null.
+JSON만 답해: {"items":[{"n":"이름","g":중량g,"k":100g당kcal,"C":..,"P":..,"F":..,"Na":..}],"m":"아침|점심|저녁|간식|null"}`,{modelTier:'quick'});
+ const items=((r&&r.items)||[]).map(o=>{const g=Math.round(num(o.g,3000));const c=cleanItem({n:o.n,k:o.k,C:o.C,P:o.P,F:o.F,Na:o.Na,s:g});return c&&g>0?{n:c.n,g,per:{k:c.k,C:c.C,P:c.P,F:c.F,Na:c.Na}}:null}).filter(Boolean);
+ return {items,unknown:[],meal:MEALS.includes(r&&r.m)?r.m:null}}
+let parsed=null;
+async function analyze(){const text=$('#q').value.trim();if(!text)return;$('#res').innerHTML='';$('#autoRes').innerHTML='';
+ $('#parse').innerHTML='<div class="empty">분석 중…</div>';let res=null;
+ if(sampleFn){try{res=await parseAI(text)}catch(e){if(e&&e.code==='not_granted')sampleFn=null}}
+ if(!res||!res.items.length)res=parseLocal(text);
+ parsed=Object.assign(res,{m:res.meal||defMeal()});renderParse()}
+function pv(it){const g=it.g/100;return {k:it.per.k*g,C:it.per.C*g,P:it.per.P*g,F:it.per.F*g,Na:it.per.Na*g}}
+function renderParse(){if(!parsed){$('#parse').innerHTML='';return}const tot=sum(parsed.items.map(pv));
+ $('#parse').innerHTML=`<div class="pz">${parsed.items.map((it,i)=>{const v=pv(it);return `<div class="pr"><span class="pn">${esc(it.n)}</span><input type="number" inputmode="decimal" data-pg="${i}" value="${r0(it.g)}" aria-label="${esc(it.n)} 중량"><span class="pu">g</span><span class="pk">${r0(v.k)}kcal</span><button class="px" data-px="${i}" aria-label="빼기">×</button></div>`}).join('')}
+ ${parsed.unknown.map(u=>`<div class="pr unk"><span class="pn">${esc(u)}</span><button class="ghost" data-pu="${esc(u)}">영양성분 찾기</button></div>`).join('')}
+ ${parsed.items.length?`<div class="ptot"><b>${r0(tot.k)} kcal</b> · 탄 ${r0(tot.C)} · 단 ${r0(tot.P)} · 지 ${r0(tot.F)}g · 나트륨 ${r0(tot.Na)}mg</div>
+ <div class="row"><select id="pzM" style="flex:0 1 110px">${MEALS.map(m=>`<option ${m===parsed.m?'selected':''}>${m}</option>`).join('')}</select><button id="pzGo" style="flex:1">기록</button><button class="ghost" id="pzX">취소</button></div>`:'<div class="empty">음식을 못 알아봤어요. 이름을 조금 다르게 써 보세요.</div>'}</div>`}
+function addRaw(d,list){const cur=(logs[d]||[]).slice();for(const x of list){const v=pv(x);cur.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:x.n,g:r0(x.g),m:x.m,k:v.k,C:v.C,P:v.P,F:v.F,Na:v.Na,at:Date.now()})}setLog(d,cur)}
+$('#parse').addEventListener('input',e=>{const i=e.target.dataset.pg;if(i==null)return;parsed.items[+i].g=+e.target.value||0;const v=pv(parsed.items[+i]);e.target.parentNode.querySelector('.pk').textContent=r0(v.k)+'kcal';const t=sum(parsed.items.map(pv));$('#parse .ptot b').textContent=r0(t.k)+' kcal'});
+$('#parse').addEventListener('click',async e=>{const t=e.target;
+ if(t.dataset.px!=null){parsed.items.splice(+t.dataset.px,1);renderParse()}
+ else if(t.dataset.pu!=null){const u=t.dataset.pu;t.textContent='찾는 중…';let r=[];try{r=await lookupFood(u)}catch(er){}
+  if(r.length){const f=addAuto(r[0]);parsed.unknown=parsed.unknown.filter(x=>x!==u);parsed.items.push({n:f.n,g:myServ(f),per:{k:f.k,C:f.C,P:f.P,F:f.F,Na:f.Na}});renderParse()}else t.textContent='못 찾았어요'}
+ else if(t.id==='pzGo'){const m=$('#pzM').value;addRaw(day,parsed.items.filter(x=>x.g>0).map(x=>Object.assign({},x,{m})));toast(`${m} ${parsed.items.length}개 기록`);parsed=null;$('#q').value='';renderParse();renderToday();aiSoon()}
+ else if(t.id==='pzX'){parsed=null;renderParse()}});
+$('#qGo').onclick=analyze;$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();analyze()}});
+
+/* live coach */
+const EXPT=[[6,0],[10,.25],[14,.6],[19,.9],[22,1]];
+function nowH(){return day===ds(new Date())?new Date().getHours()+new Date().getMinutes()/60:23.9}
+function expFrac(h){if(h<=6)return .05;for(let i=1;i<EXPT.length;i++){const[h1,v1]=EXPT[i],[h0,v0]=EXPT[i-1];if(h<=h1)return v0+(v1-v0)*(h-h0)/(h1-h0)}return 1}
+function lights(s,t,h,pur){const ex=expFrac(h),o=[];
+ let r=s.k/t.kcal,c='g',x='좋아요';if(r>1.1){c='r';x='초과'}else if(r>1||r>ex+.25){c='y';x='빠름'}else if(h>=20&&r<.45){c='r';x='부족'}else if(h>=18.5&&r<.6){c='y';x='부족'}o.push({n:'칼로리',c,x,v:`${r0(r*100)}%`});
+ r=s.P/t.P;c='g';x='좋아요';if(h>=19&&r<.5){c='r';x='부족'}else if(r<ex-.2&&r<.9){c='y';x='부족'}o.push({n:'단백질',c,x,v:`${r0(s.P)}g`});
+ r=s.C/t.C;c='g';x='좋아요';if(r>1.2){c='r';x='초과'}else if(r>1.05||r>ex+.3){c='y';x='많음'}else if(['bulk','endure'].includes(pur)&&h>=19&&r<.5){c='y';x='부족'}o.push({n:'탄수',c,x,v:`${r0(s.C)}g`});
+ r=s.F/t.F;c='g';x='좋아요';if(r>1.2){c='r';x='초과'}else if(r>1||r>ex+.3){c='y';x='많음'}o.push({n:'지방',c,x,v:`${r0(s.F)}g`});
+ c='g';x='좋아요';if(s.Na>2000){c='r';x='초과'}else if(s.Na>1500||s.Na>2000*ex+500){c='y';x='많음'}o.push({n:'나트륨',c,x,v:`${r0(s.Na)}`});
+ return o}
+function nextMealName(h){const lg=new Set((logs[day]||[]).map(e=>e.m));let c=['아침','점심','저녁'].filter(m=>!lg.has(m));if(h<23.9){if(h>=11)c=c.filter(m=>m!=='아침');if(h>=16)c=c.filter(m=>m!=='점심');if(h>=21.5)c=[]}return {next:c[0]||'간식',rest:c}}
+const LEAN=['닭가슴살(구운)','새우(삶은)','참치캔(살코기)','달걀 흰자','소고기 우둔(구운)','돼지 안심(구운)','두부','그릭요거트(무가당)'];
+function recos(s,t,L,h){const {next,rest}=nextMealName(h),rem={k:Math.max(0,t.kcal-s.k),P:Math.max(0,t.P-s.P),C:Math.max(0,t.C-s.C),F:Math.max(0,t.F-s.F)};
+ const den=rest.reduce((a,m)=>a+SPLIT[m],0)+SPLIT.간식,sh=next==='간식'?1:SPLIT[next]/den;
+ const mt={k:Math.min(rem.k*sh,t.kcal*.45),P:cl(rem.P*sh,10,Math.max(45,t.P*.4)),C:cl(rem.C*sh,10,t.C*.45),F:cl(rem.F*sh,3,t.F*.45)},R=rng([...day].reduce((a,c)=>a*31+c.charCodeAt(0),7)+(logs[day]||[]).length),opts=[];
+ const fatHi=L[3].c!=='g',naHi=L[4].c!=='g';
+ if(rem.k<180){opts.push([['샐러드 채소',150],['그릭요거트(무가당)',150]],[['방울토마토',150],['달걀 흰자',99]]);return {next,light:true,mt,opts}}
+ if(next==='간식'){const pool=TPL.간식.slice().sort(()=>R()-.5).slice(0,3);for(const pr of pool){const fs=pr.map(fd),dk=fs.reduce((a,f)=>a+f.k*f.s/100,0),sc=cl(mt.k/dk,.5,2);opts.push(fs.map(f=>[f.n,f.n==='아메리카노'?f.s:Math.max(5,Math.round(f.s*sc/5)*5)]))}return {next,mt,opts}}
+ const T=TPL[next],pk=a=>a[Math.floor(R()*a.length)];let ps=T.p.slice();if(fatHi||(profile||SAMPLE).pur==='cut')ps=ps.filter(p=>LEAN.includes(p)).concat(ps.filter(p=>!LEAN.includes(p)));
+ const used=new Set();for(let i=0;i<3;i++){let p=ps.find(x=>!used.has(x))||pk(T.p);used.add(p);const fixed=[[pk(T.v),0]];fixed[0][1]=fd(fixed[0][0]).s;if(T.x&&!naHi)fixed.push(...T.x);
+  opts.push(solve(mt,fd(p),fd(pk(T.c)),fixed,fatHi?null:fd(pk(T.f))))}
+ return {next,mt,opts}}
+function cautions(s,t,L,h,rc){const o=[],p=profile||SAMPLE,w=workoutFor(day),lg=wl(day),wDone=w.items.length&&w.items.every(x=>lg.d[x.n]);
+ if(L[4].c!=='g')o.push(['r',`나트륨 ${r0(s.Na).toLocaleString()}mg · 남은 끼니는 국물·김치·가공식품 줄이기`]);
+ if(L[1].c!=='g'){const lp=fd(LEAN[0]),need=Math.max(0,t.P-s.P);o.push(['y',`단백질 ${r0(need)}g 남음 · 다음 끼니에 닭가슴살 ${Math.min(250,Math.round(need*.5/lp.P*100/10)*10)}g 정도`])}
+ if(L[3].c!=='g')o.push(['y','지방 많음 · 튀김·삼겹살·크림소스는 피하기']);
+ if(L[0].x==='초과'||L[0].x==='빠름')o.push(['y','칼로리가 빠르게 차요 · 남은 식사는 채소·단백질 위주로, 굶지는 말기']);
+ if(L[0].x==='부족')o.push(['r','오늘 너무 적게 먹었어요 · 다음 끼니를 제대로 챙겨요']);
+ if(L[2].x==='많음'&&p.pur==='cut')o.push(['y','감량 중엔 탄수화물을 운동 전후로 몰아 먹기']);
+ if(w.type!=='REST'&&w.items.length&&day===ds(new Date()))o.push(['g',wDone?'운동 끝! 단백질+탄수화물로 회복 식사':`오늘 ${w.sh} 운동 · 1~2시간 전 바나나·고구마 같은 탄수화물`]);
+ if(p.pur==='bulk'&&h>=18&&s.k<t.kcal*.7)o.push(['y','벌크업은 칼로리 흑자가 핵심 · 간식 한 번 더']);
+ if(!o.some(x=>x[0]!=='g')&&(logs[day]||[]).length)o.unshift(['g','균형 좋아요 · 이대로 유지']);
+ return o.slice(0,4)}
+function renderCoach(){const list=logs[day]||[],t=targets(profile),s=sum(list),h=nowH(),p=profile||SAMPLE,L=lights(s,t,h,p.pur),rc=recos(s,t,L,h),ca=cautions(s,t,L,h,rc);
+ const optHtml=rc.opts.map((o,i)=>{const v=sum(o.map(([n,g])=>nut(fd(n),g)));return `<div class="opt"><div class="oi">${o.map(([n,g])=>`<span>${esc(n.replace(/\(.*?\)/,''))} <b>${g}g</b></span>`).join('')}</div><div class="ok">${r0(v.k)}kcal · 단 ${r0(v.P)}g</div><button class="ghost" data-ro="${i}">이걸로 기록</button></div>`}).join('');
+ $('#coach').innerHTML=`<div class="lights">${L.map(l=>`<div class="lt ${l.c}"><i></i><b>${l.n}</b><span>${l.x}</span></div>`).join('')}</div>
+ ${ca.length?`<ul class="cau">${ca.map(c=>`<li class="${c[0]}">${esc(c[1])}</li>`).join('')}</ul>`:''}
+ <div class="rh"><h3>${rc.next} 추천</h3><span class="mut">약 ${r0(rc.mt.k)}kcal${rc.light?' · 가볍게':''}</span></div><div class="opts">${optHtml}</div>
+ ${sampleFn?`<div class="ai" id="aiBox">${aiHtml()}</div>`:''}`;
+ $('#coach').onclick=e=>{const b=e.target.closest('[data-ro]');if(b){const o=rc.opts[+b.dataset.ro];addRaw(day,o.map(([n,g])=>{const f=fd(n);return {n,g,m:rc.next,per:{k:f.k,C:f.C,P:f.P,F:f.F,Na:f.Na}}}));toast(`${rc.next} 기록`);renderToday();aiSoon();return}
+  if(e.target.id==='aiRun')aiRun(true)}}
+/* AI coach (claude.ai only) */
+let aiState={key:'',text:null,tips:[],busy:false,at:0},aiT;
+function aiKey(){const l=logs[day]||[];return day+':'+l.length+':'+(l.length?l[l.length-1].id:'')}
+function aiHtml(){if(aiState.busy)return '<span class="mut">AI 코치 분석 중…</span>';if(aiState.text&&aiState.key===aiKey())return `<b>AI 코치</b> ${esc(aiState.text)}${aiState.tips.length?`<ul>${aiState.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`;return `<button class="ghost" id="aiRun">AI 코치에게 분석 받기</button>`}
+function aiSoon(){if(!sampleFn)return;clearTimeout(aiT);aiT=setTimeout(()=>aiRun(false),1500)}
+async function aiRun(force){if(!sampleFn||aiState.busy)return;const key=aiKey();if(!force&&(key===aiState.key||Date.now()-aiState.at<20000))return;const list=logs[day]||[];if(!list.length)return;
+ aiState.busy=true;aiState.at=Date.now();const b=$('#aiBox');if(b)b.innerHTML=aiHtml();
+ const p=profile||SAMPLE,t=targets(profile),s=sum(list),w=workoutFor(day),d=new Date();
+ try{const r=await sampleFn.json(`너는 스포츠 영양 코치야. 한국어로 짧고 구체적으로.
+목표: ${PURN[p.pur]}, 체중 ${p.w}kg → 목표 ${p.gw}kg. 오늘 운동: ${w.title}.
+하루 목표: ${r0(t.kcal)}kcal, 탄수 ${r0(t.C)}g, 단백질 ${r0(t.P)}g, 지방 ${r0(t.F)}g, 나트륨 2000mg 이하.
+${day===ds(d)?`지금 ${d.getHours()}시 ${d.getMinutes()}분.`:`${day} 하루 기록.`}
+먹은 것: ${list.map(e=>`${e.m} ${e.n} ${r0(e.g)}g(${r0(e.k)}kcal 탄${r0(e.C)} 단${r0(e.P)} 지${r0(e.F)} 나트륨${r0(e.Na)})`).join(', ')}
+합계: ${r0(s.k)}kcal 탄${r0(s.C)} 단${r0(s.P)} 지${r0(s.F)} 나트륨${r0(s.Na)}.
+굶기나 극단적인 제한은 권하지 마. JSON만: {"comment":"한두 문장 총평","tips":["앞으로 먹을 음식·양 또는 주의할 점, 최대 3개, 각 40자 이내"]}`,{modelTier:'quick'});
+  aiState=Object.assign(aiState,{key,text:String(r&&r.comment||'').slice(0,200),tips:((r&&r.tips)||[]).slice(0,3).map(x=>String(x).slice(0,80))})}
+ catch(e){if(e&&e.code==='not_granted')sampleFn=null}
+ aiState.busy=false;const bb=$('#aiBox');if(bb)bb.innerHTML=aiHtml()}
+setInterval(()=>{if(location.hash===''||location.hash==='#today')renderCoach()},5*60*1000);
+
+/* ---------- routing ---------- */
+const VIEWS=['today','workout','plan','goal','foods'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
+ for(const x of VIEWS)document.getElementById('v-'+x).classList.toggle('on',x===v);
+ for(const b of $('#nav').children)b.setAttribute('aria-current',b.dataset.v===v);
+ ({today:renderToday,workout:renderWorkoutAll,plan:renderPlan,goal:renderGoal,foods:renderFoods})[v]()}
+$('#nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)location.hash=b.dataset.v};
+addEventListener('hashchange',route);
+function all(){$('#sample').style.display=profile?'none':'block';fillGoal();renderToday();route()}
+all();
 
 /* ---------- account sync ---------- */
 (async()=>{try{

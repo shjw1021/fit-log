@@ -2,7 +2,7 @@
 
 ## 구조
 - 앱 전체가 `index.html` 하나에 있다(HTML·CSS·JS 인라인, 빌드 없음). 외부 리소스는 Google Fonts(IBM Plex Sans KR)뿐이다.
-- 스크립트는 `<body>` 끝의 `{ ... }` 블록 하나다. 섹션 순서: 음식 데이터(`RAW`) → 저장소 → 목표 계산(`targets`) → 오늘 기록 → 맞춤 식단(`genPlan`, `solve`) → 목표 설정 → 기록 동기화(`collectAll`, `mergeVal`) → 영양 자동 검색(`lookupFood`: claude.ai는 `sample` + 웹 검색, GitHub 웹은 Open Food Facts) → 음식 DB → 운동(`EXR`, `DT`, `FOCUS` 목표 몸매, `splitFor`, `dose`, `workoutFor`) → 동기부여(`stats`, `missions`, 마스코트 `FACE`, `BADGE` 스티커, `confetti`) → 라우팅 → 계정 동기화.
+- 스크립트는 `<body>` 끝의 `{ ... }` 블록 하나다. 섹션 순서: 음식 데이터(`RAW`) → 저장소 → 목표 계산(`targets`) → 오늘 기록 → 맞춤 식단(`genPlan`, `solve`) → 목표 설정 → 기록 동기화(`collectAll`, `mergeVal`) → 영양 자동 검색·스마트 식단(`parseAI`/`parseLocal` 문장 입력 분석, `lights` 신호등, `cautions`, `recos` 다음 끼니 추천, `aiRun` AI 코치) ← (`lookupFood`: claude.ai는 `sample` + 웹 검색, GitHub 웹은 Open Food Facts) → 음식 DB → 운동(`EXR`, `DT`, `FOCUS` 목표 몸매, `splitFor`, `dose`, `workoutFor`) → 동기부여(`stats`, `missions`, 마스코트 `FACE`, `BADGE` 스티커, `confetti`) → 라우팅 → 계정 동기화.
 - 탭은 hash 라우팅을 쓴다: `#today`, `#workout`, `#plan`, `#goal`, `#foods`.
 
 ## 데이터 (호환성 유지 필수)
@@ -20,6 +20,7 @@
 - 커밋 메시지는 한국어로 짧게 쓴다.
 
 ## 규칙
+- 스마트 식단 문구는 굶기·극단적 제한을 권하지 않는다. 칼로리 부족(저녁까지 45~60% 미만)도 경고한다.
 - 1회량은 `myServ()`로 개인화한다(곡류·단백질 중 개수 단위가 아닌 음식만 목표 칼로리/2000 비율, 0.7~1.4배).
 - 목표 몸매는 `wset.bodies` 배열(복수 선택, 예전 `wset.body`도 읽음).
 - 동기부여 보상은 기록·단백질·운동·휴식 같은 건강한 행동에만 준다. 적게 먹기나 칼로리 적자에 보상하는 미션·배지는 만들지 않는다.
