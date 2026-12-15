@@ -2,8 +2,8 @@
 
 ## 구조
 - 앱 전체가 `index.html` 하나에 있다(HTML·CSS·JS 인라인, 빌드 없음). 외부 리소스는 Google Fonts(IBM Plex Sans KR)뿐이다.
-- 스크립트는 `<body>` 끝의 `{ ... }` 블록 하나다. 섹션 순서: 음식 데이터(`RAW`) → 저장소 → 목표 계산(`targets`) → 오늘 기록 → 맞춤 식단(`genPlan`, `solve`) → 목표 설정 → 기록 동기화(`collectAll`, `mergeVal`) → 영양 자동 검색·스마트 식단(`parseAI`/`parseLocal` 문장 입력 분석, `lights` 신호등, `cautions`, `recos` 다음 끼니 추천, `aiRun` AI 코치) ← (`lookupFood`: claude.ai는 `sample` + 웹 검색, GitHub 웹은 Open Food Facts) → 음식 DB → 운동(`EXR`, `DT`, `FOCUS` 목표 몸매, `splitFor`, `dose`, `workoutFor`) → 동기부여(`stats`, `missions`, 출석 달력 `renderCal`·`jumpDay`, 마스코트 `FACE`, `BADGE` 스티커, `confetti`) → 라우팅 → 계정 동기화.
-- 탭은 hash 라우팅을 쓴다: `#today`, `#workout`, `#plan`, `#goal`, `#foods`.
+- 스크립트는 `<body>` 끝의 `{ ... }` 블록 하나다. 섹션 순서: 음식 데이터(`RAW`) → 저장소 → 목표 계산(`targets`) → 오늘 기록 → 식단 템플릿(`TPL`, `solve`) → 목표 설정 → 기록 동기화(`collectAll`, `mergeVal`) → 영양 자동 검색·스마트 식단(`parseAI`/`parseLocal` 문장 입력 분석, `lights` 신호등, `cautions`, `recos` 다음 끼니 추천, `aiRun` AI 코치) ← (`lookupFood`: claude.ai는 `sample` + 웹 검색, GitHub 웹은 Open Food Facts) → 음식 DB → 운동(`EXR`, `DT`, `FOCUS` 목표 몸매, `splitFor`, `dose`, `workoutFor`) → 동기부여(`stats`, `missions`, 출석 달력 `renderCal`·`jumpDay`, 마스코트 `FACE`, `BADGE` 스티커, `confetti`) → 라우팅 → 계정 동기화.
+- 탭은 hash 라우팅을 쓴다: `#today`(미션·오늘 요약), `#workout`, `#plan`(식단 탭: 날짜 이동·문장 입력·코치·칼로리 링·끼니 기록), `#goal`, `#foods`. 7일 맞춤 식단 화면은 없앴다(`genPlan`·`TPL`·`solve`는 추천에 계속 씀, 저장 키 `plan`은 호환용으로 남김).
 
 ## 데이터 (호환성 유지 필수)
 - 저장 키는 바꾸지 않는다: `profile`, `custom`, `weights`, `plan`, `wset`, `log-YYYY-MM-DD`, `wo-YYYY-MM-DD`.
