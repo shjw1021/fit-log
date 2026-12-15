@@ -2,7 +2,7 @@
 
 ## 구조
 - 앱 전체가 `index.html` 하나에 있다(HTML·CSS·JS 인라인, 빌드 없음). 외부 리소스는 Google Fonts(IBM Plex Sans KR)뿐이다.
-- 스크립트는 `<body>` 끝의 `{ ... }` 블록 하나다. 섹션 순서: 음식 데이터(`RAW`) → 저장소 → 목표 계산(`targets`) → 오늘 기록 → 맞춤 식단(`genPlan`, `solve`) → 목표 설정 → 기록 동기화(`collectAll`, `mergeVal`) → 음식 DB → 운동(`EXR`, `DT`, `splitFor`, `dose`, `workoutFor`) → 라우팅 → 계정 동기화.
+- 스크립트는 `<body>` 끝의 `{ ... }` 블록 하나다. 섹션 순서: 음식 데이터(`RAW`) → 저장소 → 목표 계산(`targets`) → 오늘 기록 → 맞춤 식단(`genPlan`, `solve`) → 목표 설정 → 기록 동기화(`collectAll`, `mergeVal`) → 음식 DB → 운동(`EXR`, `DT`, `splitFor`, `dose`, `workoutFor`) → 동기부여(`stats`, `missions`, 마스코트 `FACE`, `BADGE` 스티커, `confetti`) → 라우팅 → 계정 동기화.
 - 탭은 hash 라우팅을 쓴다: `#today`, `#workout`, `#plan`, `#goal`, `#foods`.
 
 ## 데이터 (호환성 유지 필수)
@@ -20,6 +20,8 @@
 - 커밋 메시지는 한국어로 짧게 쓴다.
 
 ## 규칙
+- 동기부여 보상은 기록·단백질·운동·휴식 같은 건강한 행동에만 준다. 적게 먹기나 칼로리 적자에 보상하는 미션·배지는 만들지 않는다.
+- 디자인: 파스텔 톤 만화 스타일(굵은 외곽선 `--ol`, 오프셋 그림자 `--sh`), 글꼴은 고운돋움과 제목만 개구. 설명 문구는 최소로 둔다.
 - 날짜는 로컬 날짜(`ds()`)를 쓴다. `toISOString`은 쓰지 않는다.
 - 사용자 데이터는 `esc()`나 textContent로 넣는다.
 - 안전장치를 유지한다: 최소 칼로리(남 1500 / 여 1200), 저체중 목표 경고, 주 7일 운동 시 회복일.
