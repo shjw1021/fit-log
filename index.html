@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>식단·운동 관리</title>
-<meta name="claude:search" content="식단·운동 관리 앱. 운동 목적과 가능한 요일·장소·경력에 맞춰 요일별 부위, 종목, 세트·횟수·휴식을 짠 주간 운동 일정을 만들고 체크·중량을 기록한다. 음식을 검색해 그램 단위로 기록하면 칼로리와 탄수화물·단백질·지방·나트륨 중량을 하루 단위로 합산하고, 키·체중·목표 체중·운동 목적으로 목표 칼로리와 매크로를 계산해 7일 맞춤 식단을 만들어 준다. 진한 녹색 헤더와 칼로리 링, 매크로 막대가 있는 칼로리 계산기·식단 플래너 형태.">
+<meta name="claude:search" content="식단·운동 관리 앱. 파스텔 톤 만화 일러스트 스타일(굵은 외곽선, 끼니별 색 카드, 하단 아이콘 탭). 운동 목적과 가능한 요일·장소·경력에 맞춰 요일별 부위, 종목, 세트·횟수·휴식을 짠 주간 운동 일정을 만들고 체크·중량을 기록한다. 음식을 검색해 그램 단위로 기록하면 칼로리와 탄수화물·단백질·지방·나트륨 중량을 하루 단위로 합산하고, 키·체중·목표 체중·운동 목적으로 목표 칼로리와 매크로를 계산해 7일 맞춤 식단을 만들어 준다. 진한 녹색 헤더와 칼로리 링, 매크로 막대가 있는 칼로리 계산기·식단 플래너 형태.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbf8f2,#131611);--ink:light-dark(#1c211a,#edf0e6);--mut:light-dark(#61685a,#a4ab9b);--card:light-dark(#fff,#1d211a);--line:light-dark(#e5e0d3,#2f362b);--g:light-dark(#22553a,#1f4a32);--acc:light-dark(#d9432a,#ff6b4f);--cC:#dca021;--cP:light-dark(#c9462c,#f0694f);--cF:light-dark(#5f8a30,#8cbf55);--cN:light-dark(#5b6f86,#93a8c2)}
+:root{color-scheme:light dark;--bg:light-dark(#fff9f0,#1d1b29);--ink:light-dark(#2d2a3a,#f4efe6);--mut:light-dark(#857f92,#aaa4ba);--card:light-dark(#fff,#282537);--line:light-dark(#efe7da,#38344c);--ol:light-dark(#2d2a3a,#8a83ad);--sh:light-dark(#2d2a3a,#0d0c15);--g:light-dark(#e7defd,#36305a);--acc:light-dark(#ff8f7e,#ff9d8e);--cC:light-dark(#f5c65a,#e8bb55);--cP:light-dark(#ff9583,#f2907f);--cF:light-dark(#86d3ae,#7cc8a3);--cN:light-dark(#96c3f0,#88b2dd);--butter:light-dark(#fff1bd,#45402d);--mint:light-dark(#d4f3e3,#2b4639);--lav:light-dark(#e9e1fe,#3a3460);--peach:light-dark(#ffe1d5,#4a332f);--sky:light-dark(#daecfd,#2b3b50)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.15;margin:0}h2{font-size:22px}h3{font-size:17px}
 button,input,select{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;background:var(--acc);color:#fff;font-weight:600}
@@ -37,10 +37,19 @@ nav button{background:transparent;color:#dfeadb;border-radius:12px 12px 0 0;font
 nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
 </style>
 <header>
-<div class="wrap"><div><h1>식단·운동 관리</h1><p>먹은 것과 운동을 기록하고, 목표에 맞는 계획을 받아보세요</p></div><div id="sync">저장: 이 기기</div></div>
-<div class="wrap"><nav id="nav">
-<button data-v="today">오늘 기록</button><button data-v="workout">운동 계획</button><button data-v="plan">맞춤 식단</button><button data-v="goal">목표 설정</button><button data-v="foods">음식 DB</button>
-</nav></div>
+<div class="wrap hd"><div><h1>식단·운동</h1><div id="sync">저장: 이 기기</div></div><svg class="ill" viewBox="0 0 220 120" aria-hidden="true">
+<g stroke="var(--ol)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M38 22c-6 6 6 10 0 16M54 18c-6 6 6 10 0 16M70 22c-6 6 6 10 0 16" fill="none"/>
+<path d="M20 58h100a50 44 0 0 1-100 0z" fill="var(--lav)"/>
+<path d="M28 58c4-14 20-20 42-20s38 6 42 20z" fill="#fff"/>
+<circle cx="56" cy="76" r="3" fill="var(--ol)" stroke="none"/><circle cx="84" cy="76" r="3" fill="var(--ol)" stroke="none"/>
+<path d="M63 84q7 6 14 0" fill="none"/><circle cx="46" cy="84" r="5" fill="var(--peach)" stroke="none"/><circle cx="94" cy="84" r="5" fill="var(--peach)" stroke="none"/>
+<path d="M98 14l-20 40M110 18l-24 38" fill="none"/>
+<rect x="140" y="70" width="60" height="10" rx="5" fill="var(--butter)"/>
+<rect x="132" y="56" width="16" height="38" rx="6" fill="var(--mint)"/><rect x="192" y="56" width="16" height="38" rx="6" fill="var(--mint)"/>
+<path d="M160 30l4-10 4 10 10 4-10 4-4 10-4-10-10-4z" fill="var(--butter)"/>
+</g></svg></div>
+<nav id="nav"><button data-v="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>오늘</span></button><button data-v="workout"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg><span>운동</span></button><button data-v="plan"><svg viewBox="0 0 24 24"><path d="M4 12h16a8 8 0 0 1-16 0zM8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4"/></svg><span>식단</span></button><button data-v="goal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></svg><span>목표</span></button><button data-v="foods"><svg viewBox="0 0 24 24"><path d="M12 7c-4-2-7 1-7 5 0 5 3 8 5 8 1 0 1.5-.5 2-.5s1 .5 2 .5c2 0 5-3 5-8 0-4-3-7-7-5zM12 7c0-2 1-3 3-4"/></svg><span>음식</span></button></nav>
 </header>
 
 <style>
@@ -63,7 +72,7 @@ main{padding:20px 0 60px}.view{display:none}.view.on{display:block}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
 </style>
 <main class="wrap">
-<div id="sample">지금은 <b>예시 프로필</b>(남성 24세, 175cm, 75kg → 70kg, 감량)로 계산하고 있어요. <a href="#goal">목표 설정</a>에서 내 정보로 바꿔 주세요.</div>
+<div id="sample">예시 프로필 · <a href="#goal">내 정보 입력 →</a></div>
 
 <section class="view" id="v-today">
 <div class="dayNav"><button class="ghost" id="dPrev" aria-label="이전 날">◀</button><b id="dLbl"></b><button class="ghost" id="dNext" aria-label="다음 날">▶</button><button class="ghost" id="dToday">오늘</button></div>
@@ -72,7 +81,7 @@ main{padding:20px 0 60px}.view{display:none}.view.on{display:block}
 <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 999"/></svg>
 <div class="in"><span class="mut" id="ringTop">남은 칼로리</span><span class="big" id="ringNum"></span><span class="mut" id="ringSub"></span></div></div>
 <div><div class="bars" id="bars"></div>
-<div style="margin-top:18px"><span class="mut">섭취 칼로리 구성 (탄수 · 단백질 · 지방)</span><div class="split" id="split"></div><div class="legend" id="splitLg"></div></div></div>
+<div style="margin-top:18px"><div class="split" id="split"></div><div class="legend" id="splitLg"></div></div></div>
 </div>
 
 <style>
@@ -86,8 +95,7 @@ main{padding:20px 0 60px}.view{display:none}.view.on{display:block}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
 <div class="card add">
-<h2>음식 추가</h2>
-<div style="margin-top:12px"><input id="q" placeholder="음식 검색 (예: 닭가슴살, 현미밥, 김치찌개)" autocomplete="off"></div>
+<div><input id="q" placeholder="음식 검색" autocomplete="off"></div>
 <div id="res"></div>
 <div id="pick">
 <b id="pkName"></b> <span class="mut" id="pkInfo"></span>
@@ -124,7 +132,6 @@ main{padding:20px 0 60px}.view{display:none}.view.on{display:block}
 <div class="row" style="justify-content:space-between"><div><h2 id="pTitle">맞춤 식단</h2><div class="mut" id="pSub"></div></div>
 <button id="pGen">새 식단 만들기</button></div>
 <div class="tgt" id="pTgt"></div>
-<div class="mut">끼니 배분: 아침 25% · 점심 35% · 저녁 30% · 간식 10%. 양은 목표 매크로에 맞춰 자동 계산되며, 영양값은 표준 근사치예요.</div>
 </div>
 <div class="days" id="pDays"></div>
 <div class="pm" id="pMeals"></div>
@@ -158,12 +165,12 @@ main{padding:20px 0 60px}.view{display:none}.view.on{display:block}
 .notes p{margin:0 0 10px;font-size:15px}
 </style>
 <section class="view" id="v-workout">
-<div class="card"><div class="row" style="justify-content:space-between"><h2>주간 운동 일정</h2>
+<div class="card"><div class="row" style="justify-content:space-between"><h2>이번 주</h2>
 <div class="row"><button class="ghost" id="wkPrev" aria-label="이전 주" style="width:44px;padding:0">◀</button><b id="wkLbl"></b><button class="ghost" id="wkNext" aria-label="다음 주" style="width:44px;padding:0">▶</button></div></div>
 <div class="week" id="week"></div></div>
 <div class="card" id="woDay" style="margin-top:16px"></div>
 <div class="gres">
-<div class="card"><h3>내 운동 설정</h3><div class="mut" id="wsPur"></div>
+<div class="card"><h3>설정</h3><div class="mut" id="wsPur"></div>
 <div style="margin-top:12px"><span class="mut">운동 가능한 요일</span><div class="chips" id="wsDays" style="margin-top:6px"></div></div>
 <div class="wset">
 <label>장소<select id="wsLoc"><option value="g">헬스장</option><option value="h">집 (맨몸·밴드)</option></select></label>
@@ -172,12 +179,12 @@ main{padding:20px 0 60px}.view{display:none}.view.on{display:block}
 </div>
 <div id="wsHint"></div>
 <button class="ghost" id="wsNew" style="margin-top:12px">종목 다시 짜기</button></div>
-<div class="card notes"><h3>진행 원칙</h3><div id="wsNotes" style="margin-top:8px"></div></div>
+<details class="card notes"><summary><h3>운동 가이드</h3></summary><div id="wsNotes" style="margin-top:8px"></div></details>
 </div>
 </section>
 
 <section class="view" id="v-goal">
-<div class="card"><h2>내 정보와 목표</h2><div class="mut">입력하면 바로 저장되고 계산돼요.</div>
+<div class="card"><h2>내 정보</h2>
 <div class="gform">
 <label>성별<select id="gSex"><option value="m">남성</option><option value="f">여성</option></select></label>
 <label>나이<input id="gAge" type="number" min="14" max="90"></label>
@@ -194,13 +201,11 @@ main{padding:20px 0 60px}.view{display:none}.view.on{display:block}
 <div class="row" style="margin-top:10px"><input id="wV" type="number" step="0.1" placeholder="체중 kg" style="flex:1 1 120px" inputmode="decimal"><input id="wD" type="date" style="flex:1 1 150px"><button id="wAdd">기록</button></div>
 <div id="wProg"></div><div id="wList"></div></div>
 </div>
-<div class="card" style="margin-top:16px"><h3>기록 동기화 (claude.ai ↔ GitHub 웹)</h3>
+<div class="card" style="margin-top:16px"><h3>기록 옮기기</h3>
 <div class="mut" id="syWhere" style="margin-top:4px"></div>
-<p style="margin:8px 0;font-size:15px">한쪽 앱에서 <b>내보내기</b>로 코드를 복사하고, 다른 앱에 붙여넣은 뒤 <b>가져와서 합치기</b>를 누르세요. 두 앱의 식단·운동·체중 기록이 합쳐져요. 같은 기록은 한 번만 남아요.</p>
-<div class="row"><button id="syExp">내보내기 (코드 복사)</button><button class="ghost" id="syImp">가져와서 합치기</button></div>
-<textarea id="syBox" rows="3" placeholder="여기에 동기화 코드를 붙여넣으세요 (FITLOG1로 시작)" style="width:100%;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink);font:13px/1.4 monospace;resize:vertical"></textarea>
+<div class="row"><button id="syExp">코드 복사</button><button class="ghost" id="syImp">붙여넣고 합치기</button></div>
+<textarea id="syBox" rows="3" placeholder="코드 붙여넣기" style="width:100%;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink);font:13px/1.4 monospace;resize:vertical"></textarea>
 <div class="mut" id="syMsg"></div>
-<div class="mut" style="margin-top:6px">합칠 때 프로필·운동 설정은 가져온 쪽으로 맞춰져요. 한쪽에서 지운 기록은 다른 쪽에서 자동으로 지워지지 않아요.</div>
 </div>
 </section>
 
@@ -215,9 +220,8 @@ td button{min-height:36px;padding:0 10px;background:transparent;color:var(--acc)
 <div class="ftop"><input id="fQ" placeholder="음식 검색"><div class="chips" id="fBasis"><button data-b="100" aria-pressed="true">100g 기준</button><button data-b="s" aria-pressed="false">1회 제공량</button></div></div>
 <div class="chips" id="fCat"></div>
 <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>음식</th><th class="n">기준(g)</th><th class="n">kcal</th><th class="n">탄수(g)</th><th class="n">단백질(g)</th><th class="n">지방(g)</th><th class="n">나트륨(mg)</th><th></th></tr></thead><tbody id="fBody"></tbody></table></div>
-<div class="mut" style="margin-top:8px">기본 음식 값은 표준 레시피 기준 근사치예요. 술은 알코올 열량이 매크로에 잡히지 않아요.</div>
 </div>
-<div class="card" style="margin-top:16px"><h2>내 음식 추가</h2><div class="mut">제품 라벨이나 영양성분표 값을 100g 기준으로 넣으세요.</div>
+<div class="card" style="margin-top:16px"><h2>내 음식 추가</h2><div class="mut">100g 기준</div>
 <form id="cForm">
 <label style="grid-column:1/-1">이름<input id="cN" required></label>
 <label>분류<select id="cC"></select></label>
@@ -238,6 +242,72 @@ td button{min-height:36px;padding:0 10px;background:transparent;color:var(--acc)
 </style>
 <div id="toast"><span id="tMsg"></span><button id="tUndo">되돌리기</button></div>
 
+<style>
+/* cartoon pastel theme */
+h1,h2,h3,.big,.tgt b,#dLbl,#wkLbl,.week b,nav span{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400}
+h2{font-size:24px}h3{font-size:19px}
+.card{border:2.5px solid var(--ol);border-radius:22px;box-shadow:4px 4px 0 var(--sh);padding:18px}
+button{background:var(--acc);color:#2d2a3a;border:2.5px solid var(--ol);border-radius:14px;box-shadow:3px 3px 0 var(--sh);font-family:"Jua",sans-serif;font-weight:400;transition:transform .08s,box-shadow .08s}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sh)}
+button.ghost{background:var(--card);color:var(--ink);border:2.5px solid var(--ol)}
+input,select,textarea{border:2px solid var(--ol)!important;border-radius:14px}
+label{font-size:14px}
+header{background:var(--g);color:var(--ink);border-bottom:2.5px solid var(--ol)}
+.hd{display:flex;justify-content:space-between;align-items:center;padding-top:16px;padding-bottom:6px}
+header h1{font-size:clamp(34px,7vw,50px);line-height:1}
+#sync{color:var(--mut);font-size:13px;margin-top:6px;padding:0}
+.ill{width:min(46vw,210px);height:auto;flex:none}
+nav{display:flex;justify-content:center;gap:8px;margin:0;padding:10px 16px 14px}
+nav button{display:flex;align-items:center;gap:6px;background:var(--card);color:var(--ink);border-radius:999px;box-shadow:2px 2px 0 var(--sh);padding:0 16px;flex:none}
+nav button[aria-current=true]{background:var(--butter);color:var(--ink)}
+nav svg,.meal h3 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+nav span{font-size:16px}
+@media(max-width:760px){
+ nav{position:fixed;inset:auto 0 0 0;z-index:8;background:var(--card);border-top:2.5px solid var(--ol);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+ nav button{flex-direction:column;gap:2px;min-height:54px;padding:4px 0;border:0;box-shadow:none;border-radius:14px;background:transparent}
+ nav button[aria-current=true]{background:var(--butter);border:2px solid var(--ol)}
+ nav span{font-size:13px}
+ main{padding-bottom:100px!important}
+ #toast{bottom:84px!important}
+}
+#sample{margin-top:4px;background:var(--butter);border:2px dashed var(--ol);border-radius:14px;color:var(--ink)}
+#sample a{color:var(--ink);font-weight:700}
+.ring svg circle:first-child{stroke:var(--lav)}
+.ring .big{font-size:58px}
+.track{height:16px;border:2px solid var(--ol);background:var(--card);border-radius:10px}
+.fill{border-radius:0 8px 8px 0}
+.split{height:16px;border:2px solid var(--ol);border-radius:10px}
+.legend i{border:1.5px solid var(--ol);border-radius:50%}
+.hero{background:var(--card)}
+.meal{box-shadow:4px 4px 0 var(--sh)}
+.meal h3{align-items:center;justify-content:flex-start}.meal h3 span{margin-inline-start:auto}.meal h3 span{font-family:"Gowun Dodum",sans-serif}
+.meal h3 svg{margin-inline-end:6px;vertical-align:-4px}
+.m0{background:var(--butter)}.m1{background:var(--mint)}.m2{background:var(--lav)}.m3{background:var(--peach)}
+.meal .it{border-color:color-mix(in srgb,var(--ol) 18%,transparent)}
+.meal button.ghost{background:var(--card)}
+.it button{box-shadow:none;border:0;background:transparent;color:var(--mut)}
+#res button{border:2px solid var(--ol);box-shadow:2px 2px 0 var(--sh);font-family:"Gowun Dodum",sans-serif}
+#pick{background:var(--sky);border:2px solid var(--ol)}
+.chips button{border:2px solid var(--ol);box-shadow:2px 2px 0 var(--sh);font-family:"Gowun Dodum",sans-serif;background:var(--card);color:var(--ink)}
+.chips button[aria-pressed=true]{background:var(--butter);color:var(--ink)}
+.tgt div{background:var(--sky);border:2px solid var(--ol)}
+.tgt div:nth-child(2){background:var(--butter)}.tgt div:nth-child(3){background:var(--peach)}.tgt div:nth-child(4){background:var(--mint)}.tgt div:nth-child(5){background:var(--lav)}
+.days button.ghost{background:var(--card)}.days button:not(.ghost){background:var(--butter)}
+.week button{border:2px solid var(--ol);box-shadow:2px 2px 0 var(--sh);background:var(--card);font-family:"Gowun Dodum",sans-serif}
+.week button[aria-pressed=true]{background:var(--lav);color:var(--ink)}.week button[aria-pressed=true] span{color:var(--ink)}
+.week button.today{border-color:var(--acc);border-width:3px}
+.dots{border:1.5px solid var(--ol);height:7px}
+.wi input[type=checkbox]{accent-color:var(--cF)}
+.warn{border:2px solid var(--ol);background:var(--peach);color:var(--ink)}
+.prog{border:2px solid var(--ol);background:var(--card)}.prog div{background:var(--cF)}
+#toast{border:2.5px solid var(--ol);box-shadow:3px 3px 0 var(--sh);background:#fff1bd;color:#2d2a3a}
+#toast button{background:transparent;border:0;box-shadow:none;color:#2d2a3a}
+details.notes{align-self:start}details.notes summary{cursor:pointer;list-style:none}details.notes summary::-webkit-details-marker{display:none}
+details.notes summary h3::after{content:" ＋";color:var(--mut)}details.notes[open] summary h3::after{content:" －"}
+td button{box-shadow:none;border:2px solid var(--ol);color:var(--ink);background:var(--peach)}
+.dayNav button,#wkPrev,#wkNext{border-radius:50%}
+a{color:inherit}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -274,6 +344,7 @@ const RAW=[
 ['초콜릿','간식·음료',40,546,61,5,31,24],['프로틴바','간식·음료',60,380,40,33,12,250,'개',60]];
 const BASE=RAW.map(a=>({n:a[0],c:a[1],s:a[2],k:a[3],C:a[4],P:a[5],F:a[6],Na:a[7],u:a[8],ug:a[9]}));
 const MEALS=['아침','점심','저녁','간식'];
+const MI=['<svg viewBox="0 0 24 24"><path d="M4 17h16M7 17a5 5 0 0 1 10 0M12 6v2M5 10l1.5 1M19 10l-1.5 1"/></svg>','<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>','<svg viewBox="0 0 24 24"><path d="M19 14A8 8 0 1 1 10 5a6 6 0 0 0 9 9z"/></svg>','<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="9" cy="10" r=".8"/><circle cx="14" cy="14" r=".8"/><circle cx="14" cy="9" r=".8"/></svg>'];
 const SAMPLE={sex:'m',age:24,h:175,w:75,gw:70,act:2,pur:'cut',pace:'normal'};
 
 /* storage: this device first, account sync when available */
@@ -337,8 +408,8 @@ function renderToday(){
  const tk=t.C*4+t.P*4+t.F*9;
  $('#splitLg').innerHTML=parts.map((p,i)=>`<span><i style="background:${p[2]}"></i>${p[0]} ${s.k?r0(p[1]/mk*100):0}% <span>(목표 ${r0([t.C*4,t.P*4,t.F*9][i]/tk*100)}%)</span></span>`).join('');
  renderTodayWo();
- $('#meals').innerHTML=MEALS.map(m=>{const it=list.filter(e=>e.m===m),ms=sum(it);
-  return `<div class="card meal"><h3>${m}<span>${r0(ms.k)} kcal</span></h3>${it.length?it.map(e=>`<div class="it"><div>${esc(e.n)} <span class="mut">${r0(e.g)}g</span><small>${r0(e.k)}kcal · 탄 ${r1(e.C)} · 단 ${r1(e.P)} · 지 ${r1(e.F)}g</small></div><button data-del="${esc(e.id)}" aria-label="삭제">×</button></div>`).join(''):'<div class="empty">아직 기록이 없어요</div>'}</div>`}).join('');
+ $('#meals').innerHTML=MEALS.map((m,mi)=>{const it=list.filter(e=>e.m===m),ms=sum(it);
+  return `<div class="card meal m${mi}"><h3>${MI[mi]}${m}<span>${r0(ms.k)} kcal</span></h3>${it.length?it.map(e=>`<div class="it"><div>${esc(e.n)} <span class="mut">${r0(e.g)}g</span><small>${r0(e.k)}kcal · 탄 ${r1(e.C)} · 단 ${r1(e.P)} · 지 ${r1(e.F)}g</small></div><button data-del="${esc(e.id)}" aria-label="삭제">×</button></div>`).join(''):'<div class="empty">비어 있음</div>'}</div>`}).join('');
 }
 function setLog(d,v){logs[d]=v;save('log-'+d,v)}
 $('#meals').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const prev=logs[day].slice(),d=day;setLog(d,prev.filter(x=>x.id!==b.dataset.del));renderToday();toast('삭제했어요',()=>{setLog(d,prev);renderToday()})};
@@ -402,9 +473,9 @@ function renderPlan(){
  $('#pDays').innerHTML=plan.days.map((_,i)=>`<button class="${i===pDay?'':'ghost'}" data-d="${i}">${i+1}일차</button>`).join('');
  const dm=plan.days[pDay];let all=[];
  $('#pMeals').innerHTML=dm.map((ml,mi)=>{const rows=ml.items.map(([n,g])=>{const f=fd(n);if(!f)return null;const v=nut(f,g);all.push(v);return {f,g,v}}).filter(Boolean),s=sum(rows.map(r=>r.v));
-  return `<div class="card meal"><h3>${ml.m}<span>${r0(s.k)} kcal</span></h3>${rows.map(r=>`<div class="it"><div>${esc(r.f.n)} <span class="mut">${r.g}g${unitTxt(r.f,r.g)}</span><small>${r0(r.v.k)}kcal · 탄 ${r1(r.v.C)} · 단 ${r1(r.v.P)} · 지 ${r1(r.v.F)}g</small></div></div>`).join('')}<div class="mut" style="margin-top:6px">탄 ${r0(s.C)}g · 단 ${r0(s.P)}g · 지 ${r0(s.F)}g</div><button class="ghost" data-am="${mi}">이 끼니 기록에 추가</button></div>`}).join('');
+  return `<div class="card meal m${MEALS.indexOf(ml.m)}"><h3>${MI[MEALS.indexOf(ml.m)]}${ml.m}<span>${r0(s.k)} kcal</span></h3>${rows.map(r=>`<div class="it"><div>${esc(r.f.n)} <span class="mut">${r.g}g${unitTxt(r.f,r.g)}</span><small>${r0(r.v.k)}kcal · 탄 ${r1(r.v.C)} · 단 ${r1(r.v.P)} · 지 ${r1(r.v.F)}g</small></div></div>`).join('')}<div class="mut" style="margin-top:6px">탄 ${r0(s.C)}g · 단 ${r0(s.P)}g · 지 ${r0(s.F)}g</div><button class="ghost" data-am="${mi}">+ 기록</button></div>`}).join('');
  const s=sum(all),dl=(v,g)=>{const p=(v-g)/g*100;return `<span style="color:${Math.abs(p)>10?'var(--acc)':'var(--mut)'}">${p>=0?'+':''}${r0(p)}%</span>`};
- $('#pSum').innerHTML=`<h3>${pDay+1}일차 합계</h3><div class="tgt"><div><span class="mut">칼로리</span><b>${r0(s.k).toLocaleString()}</b>${dl(s.k,t.kcal)}</div><div><span class="mut">탄수화물</span><b>${r0(s.C)}g</b>${dl(s.C,t.C)}</div><div><span class="mut">단백질</span><b>${r0(s.P)}g</b>${dl(s.P,t.P)}</div><div><span class="mut">지방</span><b>${r0(s.F)}g</b>${dl(s.F,t.F)}</div><div><span class="mut">나트륨</span><b>${r0(s.Na).toLocaleString()}</b><span class="mut">mg</span></div></div><button data-am="all">이 날 식단 전체를 ${esc($('#dLbl').textContent||'오늘')} 기록에 추가</button>`;
+ $('#pSum').innerHTML=`<h3>${pDay+1}일차 합계</h3><div class="tgt"><div><span class="mut">칼로리</span><b>${r0(s.k).toLocaleString()}</b>${dl(s.k,t.kcal)}</div><div><span class="mut">탄수화물</span><b>${r0(s.C)}g</b>${dl(s.C,t.C)}</div><div><span class="mut">단백질</span><b>${r0(s.P)}g</b>${dl(s.P,t.P)}</div><div><span class="mut">지방</span><b>${r0(s.F)}g</b>${dl(s.F,t.F)}</div><div><span class="mut">나트륨</span><b>${r0(s.Na).toLocaleString()}</b><span class="mut">mg</span></div></div><button data-am="all">+ 하루 전체 기록</button>`;
 }
 $('#pGen').onclick=()=>{plan=genPlan(Date.now()%1e9);pDay=0;save('plan',plan);renderPlan();toast('새 7일 식단을 만들었어요')};
 $('#pDays').onclick=e=>{const b=e.target.closest('[data-d]');if(b){pDay=+b.dataset.d;renderPlan()}};
@@ -425,7 +496,7 @@ function renderGoal(){
  $('#gWarn').innerHTML=t.warn.map(w=>`<div class="warn">${esc(w)}</div>`).join('');
  const ws=weights.slice().sort((a,b)=>a.d<b.d?-1:1),start=ws.length?ws[0].v:p.w,cur=ws.length?ws[ws.length-1].v:p.w,tot=p.gw-start,pc=tot?cl((cur-start)/tot*100,0,100):100;
  $('#wProg').innerHTML=`<div class="prog"><div style="width:${pc}%"></div></div><div class="row mut" style="justify-content:space-between"><span>시작 ${start}kg</span><span>현재 ${cur}kg · ${r0(pc)}%</span><span>목표 ${p.gw}kg</span></div>`;
- $('#wList').innerHTML=ws.length?ws.slice(-8).reverse().map(w=>`<div class="it"><div>${esc(w.d)}</div><div class="row"><b>${esc(w.v)} kg</b><button class="ghost" style="width:40px;padding:0" data-wd="${esc(w.d)}" aria-label="삭제">×</button></div></div>`).join(''):'<div class="empty">체중을 기록하면 목표까지 진행률이 보여요</div>';
+ $('#wList').innerHTML=ws.length?ws.slice(-8).reverse().map(w=>`<div class="it"><div>${esc(w.d)}</div><div class="row"><b>${esc(w.v)} kg</b><button class="ghost" style="width:40px;padding:0" data-wd="${esc(w.d)}" aria-label="삭제">×</button></div></div>`).join(''):'<div class="empty">기록 없음</div>';
 }
 document.querySelector('.gform').addEventListener('input',()=>{const p=readGoal();if(p.age>0&&p.h>0&&p.w>0&&p.gw>0){profile=p;save('profile',p);$('#sample').style.display='none';renderGoal()}});
 $('#wAdd').onclick=()=>{const v=+$('#wV').value,d=$('#wD').value;if(!(v>0)||!d)return;weights=weights.filter(w=>w.d!==d).concat({d,v:r1(v)});save('weights',weights);
@@ -446,7 +517,7 @@ function mergeVal(k,cur,inc){
  return inc}
 const cnt=o=>{const ks=Object.keys(o);return `식단 ${ks.filter(k=>k.startsWith('log-')&&o[k].length).length}일 · 운동 ${ks.filter(k=>k.startsWith('wo-')).length}일 · 체중 ${(o.weights||[]).length}건`};
 $('#syExp').onclick=async()=>{const all=await collectAll(),code='FITLOG1'+JSON.stringify({at:Date.now(),data:all});
- $('#syBox').value=code;try{await navigator.clipboard.writeText(code);$('#syMsg').textContent=`복사했어요 (${cnt(all)}). 다른 앱의 목표 설정 탭 → 기록 동기화 칸에 붙여넣고 "가져와서 합치기"를 누르세요.`}
+ $('#syBox').value=code;try{await navigator.clipboard.writeText(code);$('#syMsg').textContent=`복사했어요 (${cnt(all)}). 다른 앱의 목표 설정 탭 → 기록 동기화 칸에 붙여넣고 "붙여넣고 합치기"를 누르세요.`}
  catch(e){$('#syBox').select();$('#syMsg').textContent='자동 복사가 막혔어요. 아래 칸의 코드를 길게 눌러 전체 선택 후 복사하세요.'}};
 $('#syImp').onclick=async()=>{let t=$('#syBox').value.trim(),inc;
  try{if(!t.startsWith('FITLOG1'))throw 0;inc=JSON.parse(t.slice(7)).data;if(!inc||typeof inc!=='object')throw 0}catch(e){$('#syMsg').textContent='동기화 코드가 아니에요. "FITLOG1"로 시작하는 코드를 통째로 붙여넣어 주세요.';return}
@@ -546,8 +617,8 @@ function renderWorkout(){
  $('#week').innerHTML=cells.map((c,i)=>`<button class="${c.w.type==='REST'?'rest':''} ${c.s===today?'today':''}" data-wd="${c.s}" aria-pressed="${c.s===wDate}"><small>${WD[i]}</small><b>${c.d.getDate()}</b><span>${c.w.sh}</span>${c.w.items.length?`<div class="dots"><i style="width:${c.done/c.w.items.length*100}%"></i></div>`:''}</button>`).join('');
  const w=workoutFor(wDate),lg=wl(wDate),d=pd(wDate),dn=w.items.filter(x=>lg.d[x.n]).length;
  let h=`<div class="row" style="justify-content:space-between"><div><h2>${d.getMonth()+1}월 ${d.getDate()}일 (${WD[mon(wDate)]}) · ${esc(w.title)}</h2>`;
- if(w.type==='REST'){h+=`<div class="mut">운동이 없는 날</div></div></div><p style="margin:12px 0 0">${['cut','keep'].includes(p.pur)?'쉬는 날이에요. 가볍게 30분쯤 걷거나 하루 7천~1만 보를 채우면 감량과 회복에 도움이 돼요.':'쉬는 날이에요. 근육은 쉬는 동안 회복하고 자라요. 잠을 7시간 이상 자고 단백질 목표를 채워 주세요.'}</p>`;$('#woDay').innerHTML=h;return}
- h+=`<div class="mut">예상 ${w.mins}분 · ${dn}/${w.items.length} 완료${w.type!=='CARDIO'&&w.type!=='REC'?' · 시작 전 5분 동적 스트레칭, 첫 종목은 가벼운 무게로 웜업 1~2세트':''}</div></div></div><div style="margin-top:8px">`;
+ if(w.type==='REST'){h+=`</div></div><p style="margin:12px 0 0">${['cut','keep'].includes(p.pur)?'가볍게 걷기 30분':'푹 쉬기 · 수면 7시간+'}</p>`;$('#woDay').innerHTML=h;return}
+ h+=`<div class="mut">예상 ${w.mins}분 · ${dn}/${w.items.length} 완료${w.type!=='CARDIO'&&w.type!=='REC'?' · 웜업 먼저':''}</div></div></div><div style="margin-top:8px">`;
  h+=w.items.map((x,i)=>`<div class="wi ${lg.d[x.n]?'done':''}"><input type="checkbox" data-ck="${i}" ${lg.d[x.n]?'checked':''} aria-label="${esc(x.n)} 완료"><div><div class="nm">${esc(x.n)}</div><div class="dose">${esc(x.txt)}</div><small>${esc(x.sub)}</small></div>${x.kg?`<input type="number" inputmode="decimal" step="0.5" placeholder="kg" data-kg="${i}" value="${esc(lg.kg[x.n]||'')}" aria-label="${esc(x.n)} 중량">`:'<span></span>'}</div>`).join('')+'</div>';
  $('#woDay').innerHTML=h;
 }
