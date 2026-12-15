@@ -6,7 +6,7 @@
 <title>식단·운동 관리</title>
 <meta name="claude:search" content="식단·운동 관리 앱. 파스텔 톤 만화 일러스트 스타일(굵은 외곽선, 끼니별 색 카드, 하단 아이콘 탭). 운동 목적과 가능한 요일·장소·경력에 맞춰 요일별 부위, 종목, 세트·횟수·휴식을 짠 주간 운동 일정을 만들고 체크·중량을 기록한다. 음식을 검색해 그램 단위로 기록하면 칼로리와 탄수화물·단백질·지방·나트륨 중량을 하루 단위로 합산하고, 키·체중·목표 체중·운동 목적으로 목표 칼로리와 매크로를 계산해 7일 맞춤 식단을 만들어 준다. 진한 녹색 헤더와 칼로리 링, 매크로 막대가 있는 칼로리 계산기·식단 플래너 형태.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff9f0,#1d1b29);--ink:light-dark(#2d2a3a,#f4efe6);--mut:light-dark(#857f92,#aaa4ba);--card:light-dark(#fff,#282537);--line:light-dark(#efe7da,#38344c);--ol:light-dark(#2d2a3a,#8a83ad);--sh:light-dark(#2d2a3a,#0d0c15);--g:light-dark(#e7defd,#36305a);--acc:light-dark(#ff8f7e,#ff9d8e);--cC:light-dark(#f5c65a,#e8bb55);--cP:light-dark(#ff9583,#f2907f);--cF:light-dark(#86d3ae,#7cc8a3);--cN:light-dark(#96c3f0,#88b2dd);--butter:light-dark(#fff1bd,#45402d);--mint:light-dark(#d4f3e3,#2b4639);--lav:light-dark(#e9e1fe,#3a3460);--peach:light-dark(#ffe1d5,#4a332f);--sky:light-dark(#daecfd,#2b3b50)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -244,17 +244,18 @@ td button{min-height:36px;padding:0 10px;background:transparent;color:var(--acc)
 
 <style>
 /* cartoon pastel theme */
-h1,h2,h3,.big,.tgt b,#dLbl,#wkLbl,.week b,nav span{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400}
+h1,h2,h3,.big,.tgt b,#dLbl,#wkLbl,.week b,nav span{font-family:"Gowun Dodum",sans-serif;font-weight:400;letter-spacing:-.01em}
+header h1{font-family:"Gaegu","Gowun Dodum",sans-serif;font-weight:700;letter-spacing:0}
 h2{font-size:24px}h3{font-size:19px}
 .card{border:2.5px solid var(--ol);border-radius:22px;box-shadow:4px 4px 0 var(--sh);padding:18px}
-button{background:var(--acc);color:#2d2a3a;border:2.5px solid var(--ol);border-radius:14px;box-shadow:3px 3px 0 var(--sh);font-family:"Jua",sans-serif;font-weight:400;transition:transform .08s,box-shadow .08s}
+button{background:var(--acc);color:#2d2a3a;border:2.5px solid var(--ol);border-radius:14px;box-shadow:3px 3px 0 var(--sh);font-family:"Gowun Dodum",sans-serif;font-weight:400;transition:transform .08s,box-shadow .08s}
 button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sh)}
 button.ghost{background:var(--card);color:var(--ink);border:2.5px solid var(--ol)}
 input,select,textarea{border:2px solid var(--ol)!important;border-radius:14px}
 label{font-size:14px}
 header{background:var(--g);color:var(--ink);border-bottom:2.5px solid var(--ol)}
 .hd{display:flex;justify-content:space-between;align-items:center;padding-top:16px;padding-bottom:6px}
-header h1{font-size:clamp(34px,7vw,50px);line-height:1}
+header h1{font-size:clamp(40px,8vw,58px);line-height:1}
 #sync{color:var(--mut);font-size:13px;margin-top:6px;padding:0}
 .ill{width:min(46vw,210px);height:auto;flex:none}
 nav{display:flex;justify-content:center;gap:8px;margin:0;padding:10px 16px 14px}
