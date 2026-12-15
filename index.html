@@ -188,6 +188,7 @@ main{padding:20px 0 60px}.view{display:none}.view.on{display:block}
 </section>
 
 <section class="view" id="v-goal">
+<div class="card" id="cal" style="margin-bottom:16px"></div>
 <div class="card" id="stk" style="margin-bottom:16px"></div>
 <div class="card"><h2>내 정보</h2>
 <div class="gform">
@@ -314,6 +315,17 @@ details.notes summary h3::after{content:" ＋";color:var(--mut)}details.notes[op
 td button{box-shadow:none;border:2px solid var(--ol);color:var(--ink);background:var(--peach)}
 .dayNav button,#wkPrev,#wkNext{border-radius:50%}
 a{color:inherit}
+.streak{cursor:pointer}
+.cm{width:40px;min-height:40px;padding:0;border-radius:50%}.cml{font-weight:400;min-width:5.5em;text-align:center}
+.csum{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.csum span{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border:2px solid var(--ol);border-radius:999px;background:var(--butter);font-size:14px}.csum span:nth-child(2){background:var(--peach)}.csum span:nth-child(3){background:var(--mint)}.csum b{font-weight:400;font-size:17px}.csum svg{width:16px;height:16px}
+.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.cgrid>small{text-align:center;color:var(--mut);font-size:13px}
+.cd{position:relative;display:grid;align-content:space-between;justify-items:center;min-height:58px;padding:5px 3px;border:2px solid color-mix(in srgb,var(--ol) 30%,transparent);border-radius:12px;background:var(--card);color:var(--ink);box-shadow:none;font-family:"Gowun Dodum",sans-serif}
+.cd b{font-weight:400;font-size:15px}.cd svg{position:absolute;top:2px;right:2px;width:16px;height:16px}
+.cd.at{background:var(--sky);border-color:var(--ol)}.cd.pf{background:var(--butter);border-color:var(--ol);box-shadow:2px 2px 0 var(--sh)}
+.cd.td{outline:2.5px solid var(--acc);outline-offset:1px}.cd.fu{opacity:.45}
+.ind{display:grid;gap:3px;width:80%}.ind i{position:relative;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ol) 15%,transparent);overflow:hidden}
+.ind i::after{content:"";position:absolute;inset:0;width:calc(var(--p)*100%);border-radius:3px}.ind i.f::after{background:var(--cP)}.ind i.w::after{background:var(--cF)}.ind i.rs{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--ol) 25%,transparent) 0 3px,transparent 3px 6px)}
+.clg{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:13px;color:var(--mut)}.clg span{display:inline-flex;align-items:center;gap:5px}.clg i{width:16px;height:5px;border-radius:3px}.clg i.f{background:var(--cP)}.clg i.w{background:var(--cF)}.clg svg{width:14px;height:14px}
 .add h3{font-size:22px}
 .coach{margin-top:16px;display:grid;gap:14px}
 .lights{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -546,7 +558,7 @@ const G={sex:'#gSex',age:'#gAge',h:'#gH',w:'#gW',gw:'#gGW',act:'#gAct',pur:'#gPu
 function fillGoal(){const p=profile||SAMPLE;for(const k in G)$(G[k]).value=p[k];$('#wD').value=ds(new Date())}
 function readGoal(){const p={};for(const k in G){const v=$(G[k]).value;p[k]=['sex','pur','pace'].includes(k)?v:+v}return p}
 function renderGoal(){
- renderStickers();
+ renderCal();renderStickers();
  const t=targets(profile),p=profile||SAMPLE;$('#gPace').disabled=!['cut','bulk'].includes(p.pur);
  const kv=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`;
  $('#gOut').innerHTML=kv('목표 칼로리',`${r0(t.kcal).toLocaleString()} kcal`)+kv('탄수화물',`${r0(t.C)}g (${r0(t.C*4/t.kcal*100)}%)`)+kv('단백질',`${r0(t.P)}g (${r0(t.P*4/t.kcal*100)}%) · ${r1(t.P/p.w)}g/kg`)+kv('지방',`${r0(t.F)}g (${r0(t.F*9/t.kcal*100)}%)`)+kv('나트륨 상한','2,000 mg')
@@ -760,7 +772,7 @@ function renderTodayWo(){
  const st=stats(),q=missions(day),today=ds(new Date()),qt=day===today?q:missions(today),nOk=qt.ms.filter(m=>m.p>=1).length;
  const mon0=new Date();mon0.setDate(mon0.getDate()-mon(today));
  const stamps=[...WD].map((c,i)=>{const d=new Date(mon0);d.setDate(mon0.getDate()+i);const s=ds(d);return `<i class="${st.act.has(s)?'on':''} ${s===today?'today':''}" title="${c}">${st.act.has(s)?STAR:`<small>${c}</small>`}</i>`}).join('');
- $('#todayWo').innerHTML=`<div class="card quest"><div class="qtop"><div class="streak">${FLAME}<b>${st.streak}</b><span>일 연속</span></div><div class="stamps">${stamps}</div></div>
+ $('#todayWo').innerHTML=`<div class="card quest"><div class="qtop"><div class="streak" data-go="cal" role="button" tabindex="0" title="출석 달력">${FLAME}<b>${st.streak}</b><span>일 연속</span></div><div class="stamps">${stamps}</div></div>
 <div class="ms">${q.ms.map(m=>`<button class="mi ${m.p>=1?'ok':''}" data-go="${m.go}"><span class="ck">${m.p>=1?CHK:''}</span><span class="mt">${esc(m.t)}</span><span class="mv">${esc(m.v)}</span><span class="mp"><i style="width:${m.p*100}%"></i></span></button>`).join('')}</div></div>`;
  /* mascot */
  const mood=nOk>=3?'e':nOk>=1?'h':'n';$('#face').innerHTML=FACE[mood];$('#ill').classList.toggle('excited',mood==='e');
@@ -768,7 +780,7 @@ function renderTodayWo(){
  $('#say').textContent=nOk>=3?'오늘 미션 완주! 최고예요':w.type!=='REST'&&qt.woP<1?(qt.dn?`조금만 더! ${left}개 남았어요`:h<12?`좋은 아침! 오늘은 ${w.sh} 날`:`오늘 ${w.sh} 하고 스탬프 받자`):st.streak>=2?`${st.streak}일 연속 기록 중!`:qt.meals<3?'오늘 뭐 먹었어요?':w.type==='REST'?'오늘은 회복하는 날':'오늘도 잘하고 있어요';
  const all3=nOk>=3;if(prevQ[today]===false&&all3){confetti();toast('오늘 미션 완료!')}prevQ[today]=all3;
 }
-$('#todayWo').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;if(b.dataset.go==='workout'){wDate=day;loadWo(day);location.hash='workout'}else{$('#q').focus();$('#q').scrollIntoView({block:'center',behavior:'smooth'})}};
+$('#todayWo').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;if(b.dataset.go==='cal'){calM=new Date();calM.setDate(1);location.hash='goal';setTimeout(()=>$('#cal').scrollIntoView({block:'start'}),50);return}if(b.dataset.go==='workout'){wDate=day;loadWo(day);location.hash='workout'}else{$('#q').focus();$('#q').scrollIntoView({block:'center',behavior:'smooth'})}};
 const STK=(c,p)=>`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="${c}" stroke="var(--ol)" stroke-width="3"/><g fill="none" stroke="var(--ol)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${p}</g></svg>`;
 const SP={star:'<path d="M32 16l4.7 9.6 10.5 1.5-7.6 7.4 1.8 10.5L32 40l-9.4 5 1.8-10.5-7.6-7.4 10.5-1.5z" fill="#fff"/>',flame:'<path d="M32 47c-7 0-11-5-11-10 0-7 7-10 6-18 6 3 9 8 8 13 2-1 3-3 3-5 4 3 5 7 5 10 0 5-4 10-11 10z" fill="#fff"/>',
  crown:'<path d="M18 42l-2-18 9 8 7-12 7 12 9-8-2 18z" fill="#fff"/>',dumb:'<path d="M18 26v12M23 22v20M41 22v20M46 26v12M23 32h18"/>',medal:'<path d="M25 16l7 12 7-12"/><circle cx="32" cy="38" r="9" fill="#fff"/>',
@@ -914,6 +926,22 @@ ${day===ds(d)?`지금 ${d.getHours()}시 ${d.getMinutes()}분.`:`${day} 하루 �
  catch(e){if(e&&e.code==='not_granted')sampleFn=null}
  aiState.busy=false;const bb=$('#aiBox');if(bb)bb.innerHTML=aiHtml()}
 setInterval(()=>{if(location.hash===''||location.hash==='#today')renderCoach()},5*60*1000);
+
+/* ---------- attendance calendar ---------- */
+let calM=new Date();calM.setDate(1);
+function renderCal(){const {lg,wo}=dayData(),y=calM.getFullYear(),m=calM.getMonth(),n=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7,today=ds(new Date());
+ let att=0,pf=0,wp=0,wd=0,cells='<i></i>'.repeat(off);
+ for(let d=1;d<=n;d++){const s=ds(new Date(y,m,d)),list=lg[s]||[],meals=['아침','점심','저녁'].filter(x=>list.some(e=>e.m===x)).length,w=workoutFor(s),o=wo[s]||{},od=o.d||{},done=w.items.filter(x=>od[x.n]).length,rest=w.type==='REST',woOk=!rest&&w.items.length>0&&done===w.items.length,fu=s>today;
+  const a=list.length>0||done>0,p=meals>=3&&(rest||woOk);if(!fu){if(a)att++;if(p)pf++;if(!rest&&w.items.length){wp++;if(woOk)wd++}}
+  cells+=`<button class="cd ${p?'pf':a?'at':''} ${s===today?'td':''} ${fu?'fu':''}" data-cd="${s}" aria-label="${m+1}월 ${d}일${p?' 완벽':a?' 출석':''}"><b>${d}</b>${p?STAR:''}<span class="ind"><i class="f" style="--p:${meals/3}"></i><i class="w${rest?' rs':''}" style="--p:${rest?0:w.items.length?done/w.items.length:0}"></i></span></button>`}
+ $('#cal').innerHTML=`<div class="row" style="justify-content:space-between"><h3>출석 달력</h3><div class="row"><button class="ghost cm" data-cm="-1" aria-label="이전 달">◀</button><b class="cml">${y}. ${m+1}</b><button class="ghost cm" data-cm="1" aria-label="다음 달">▶</button></div></div>
+ <div class="csum"><span><b>${att}</b>일 출석</span><span>${STAR}<b>${pf}</b>일 완벽</span><span><b>${wd}/${wp}</b> 운동 완료</span></div>
+ <div class="cgrid">${[...WD].map(c=>`<small>${c}</small>`).join('')}${cells}</div>
+ <div class="clg"><span><i class="f"></i>식단(세 끼)</span><span><i class="w"></i>운동</span><span>${STAR}식단+운동 완벽</span></div>`}
+$('#cal').onclick=e=>{const c=e.target.closest('[data-cm]');if(c){calM.setMonth(calM.getMonth()+ +c.dataset.cm);renderCal();return}
+ const b=e.target.closest('[data-cd]');if(b)jumpDay(b.dataset.cd)};
+async function jumpDay(s){day=s;if(!logs[day])logs[day]=L('log-'+day)||[];location.hash='today';renderToday();scrollTo(0,0);loadWo(day).then(renderTodayWo);
+ if(synced){try{const v=await rd('log-'+day);if(v!==undefined){logs[day]=v;SL('log-'+day,v);renderToday()}}catch(e){}}}
 
 /* ---------- routing ---------- */
 const VIEWS=['today','workout','plan','goal','foods'];
