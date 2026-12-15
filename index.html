@@ -174,6 +174,7 @@ main{padding:20px 0 60px}.view{display:none}.view.on{display:block}
 <div class="wset">
 <label>장소<select id="wsLoc"><option value="g">헬스장</option><option value="h">집 (맨몸·밴드)</option></select></label>
 <label>운동 경력<select id="wsLvl"><option value="b">초급 (1년 미만)</option><option value="i">중급 (1~3년)</option><option value="a">상급 (3년 이상)</option></select></label>
+<label>목표 몸매<select id="wsBody"><option value="bal">균형 잡힌 몸</option><option value="v">넓은 어깨·역삼각형</option><option value="upper">두꺼운 가슴·팔</option><option value="glute">탄탄한 하체·힙업</option><option value="core">선명한 복근</option><option value="slim">슬림·탄탄</option><option value="str">힘·근력</option></select></label>
 <label>1회 운동 시간<select id="wsMin"><option value="45">45분</option><option value="60">60분</option><option value="75">75분</option><option value="90">90분</option></select></label>
 </div>
 <div id="wsHint"></div>
@@ -308,6 +309,7 @@ details.notes summary h3::after{content:" ＋";color:var(--mut)}details.notes[op
 td button{box-shadow:none;border:2px solid var(--ol);color:var(--ink);background:var(--peach)}
 .dayNav button,#wkPrev,#wkNext{border-radius:50%}
 a{color:inherit}
+.tag{display:inline-block;font-size:12px;line-height:1.5;padding:0 7px;border:1.5px solid var(--ol);border-radius:999px;background:var(--butter);vertical-align:2px;font-family:"Gowun Dodum",sans-serif}
 .hd{flex-wrap:nowrap!important;gap:8px}.ill{width:min(40vw,210px)!important}
 .hrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}.hrow #sync{margin:0}
 .applink{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 12px;border:2px solid var(--ol);border-radius:999px;background:var(--card);box-shadow:2px 2px 0 var(--sh);text-decoration:none;font-size:14px;color:var(--ink)}
@@ -608,14 +610,25 @@ const DT={FULL:{n:'전신',sh:'전신',s:['sq','hp','hl','vp','hg','vl','복근'
 const CARD=[{n:'인터벌',d:'웜업 5분 → 30초 빠르게 / 90초 천천히 × 8회 → 쿨다운 5분',m:26},{n:'존2 유산소',d:'대화가 가능한 강도로 40–60분 (러닝·사이클·인클라인 걷기)',m:50},{n:'템포',d:'웜업 10분 → "편하게 힘든" 강도 20분 → 쿨다운 10분',m:40}];
 const SCH={bulk:[[4,'6–8','2–3분'],[3,'8–12','90초']],recomp:[[4,'6–10','2분'],[3,'10–12','75초']],cut:[[3,'6–10','2분'],[3,'10–15','60초']],endure:[[3,'10–12','75초'],[2,'12–15','45초']],keep:[[3,'8–10','90초'],[3,'10–12','60초']]};
 const WD='월화수목금토일';
-let wset=Object.assign({days:[0,2,4],loc:'g',lvl:'b',min:60,seed:1},L('wset')||{}),wlogs={},wDate=ds(new Date());
+let wset=Object.assign({days:[0,2,4],loc:'g',lvl:'b',min:60,seed:1,body:'bal'},L('wset')||{}),wlogs={},wDate=ds(new Date());
 const mon=d=>(pd(d).getDay()+6)%7;
+const FOCUS={
+ bal:{n:'균형 잡힌 몸',add:{},tip:'모든 부위를 고르게 해요. 다관절 종목 위주로 무게를 꾸준히 올려요.'},
+ v:{n:'넓은 어깨·역삼각형',add:{PUSH:['@side'],PULL:['vl','@side'],UPPER:['@side'],FULL:['@side']},tip:'측면 어깨와 등 넓이 종목을 매번 넣었어요. 사이드 레터럴 레이즈는 가벼운 무게로 자주, 많이 하는 게 좋아요.'},
+ upper:{n:'두꺼운 가슴·팔',add:{PUSH:['가슴','삼두'],PULL:['이두'],UPPER:['가슴','이두'],FULL:['가슴']},tip:'가슴·팔 보조 종목을 더했어요. 가슴은 프레스 무게를, 팔은 주당 세트 수를 늘려요.'},
+ glute:{n:'탄탄한 하체·힙업',add:{LEGS:['@glute'],LOWER:['@glute','@glute'],FULL:['@glute']},tip:'하체 비중을 늘린 분할이에요. 힙 쓰러스트와 불가리안 스플릿 스쿼트를 무겁게, 위에서 엉덩이를 끝까지 조여요.'},
+ core:{n:'선명한 복근',add:{PUSH:['복근'],PULL:['복근'],LEGS:['복근'],UPPER:['복근'],LOWER:['복근'],FULL:['복근']},tip:'매 운동에 복근 종목을 넣었어요. 복근이 보이는지는 체지방이 좌우하니, 목표 설정에서 감량 목적과 함께 쓰면 좋아요.'},
+ slim:{n:'슬림·탄탄',add:{},tip:'횟수는 높이고 휴식은 짧게 했고, 마무리 서킷을 넣었어요. 그래도 무게를 조금씩 올려야 탄탄해져요.'},
+ str:{n:'힘·근력',add:{},tip:'다관절 종목은 3~5회 고중량, 휴식 3분이에요. 자세가 무너지면 무게를 내려요.'}};
+const FN={side:['사이드 레터럴 레이즈','페이스풀','리어 델트 플라이'],glute:['힙 쓰러스트','불가리안 스플릿 스쿼트','글루트 브릿지','워킹 런지','루마니안 데드리프트']};
 function splitFor(n,lvl,pur){
  if(pur==='endure'){const a=[];for(let i=0;i<n;i++)a.push(i%2?'FULL':'CARDIO');if(n===7)a[6]='REC';return a}
+ if(wset.body==='glute'&&!(n===3&&lvl==='b')){const g={3:['LOWER','UPPER','LOWER'],4:['LOWER','UPPER','LOWER','FULL'],5:['LOWER','PUSH','PULL','LOWER','UPPER'],6:['LOWER','PUSH','PULL','LOWER','UPPER','LOWER'],7:['LOWER','PUSH','PULL','LOWER','UPPER','LOWER','REC']}[n];if(g)return g}
  const m={1:['FULL'],2:['FULL','FULL'],3:lvl==='b'?['FULL','FULL','FULL']:['PUSH','PULL','LEGS'],4:['UPPER','LOWER','UPPER','LOWER'],5:['PUSH','PULL','LEGS','UPPER','LOWER'],6:['PUSH','PULL','LEGS','PUSH','PULL','LEGS'],7:['PUSH','PULL','LEGS','PUSH','PULL','LEGS','REC']};
  return m[n]||[];
 }
 function dose(ex,comp,pur,lvl,loc){let[s,r,rest]=SCH[pur][comp?0:1];if(lvl==='b')s=Math.max(2,s-1);if(lvl==='a'&&comp)s++;
+ if(wset.body==='str'&&comp){r='3–5';rest='3분';if(lvl!=='b')s++}else if(wset.body==='slim'){r=comp?'10–12':'12–15';rest=comp?'90초':'45초'}
  if(ex.t)return {s,txt:`${s}세트 × ${lvl==='b'?'20–30초':'30–60초'} · 휴식 45초`};
  if(ex.n==='풀업')r='가능한 만큼(1~2회 여유)';else if(loc==='h')r=comp?'10–15':'15–20';
  return {s,txt:`${s}세트 × ${r}${ex.n==='풀업'?'':'회'} · 휴식 ${rest}`};
@@ -626,15 +639,17 @@ function workoutFor(date){
  const type=splitFor(days.length,wset.lvl,p.pur)[k],dt=DT[type];
  if(type==='REC')return {type,title:'회복',sh:dt.sh,mins:50,items:[{n:'가볍게 걷기',sub:'숨이 차지 않는 속도',txt:'30분'},{n:'폼롤러',sub:'허벅지·종아리·등 위주',txt:'10분'},{n:'전신 스트레칭',sub:'부위당 30초씩',txt:'10분'}]};
  const R=rng(wset.seed*97+mi*13+1),pool=EXR.filter(e=>e.e==='b'||e.e===wset.loc),used=new Set(),items=[];
- const pick=(slot,isPat)=>{let c=pool.filter(e=>!used.has(e.n)&&(isPat?e.p===slot:e.g===slot));if(!isPat){const a=c.filter(e=>!e.c);if(a.length)c=a}if(!c.length)return null;const e=c[Math.floor(R()*c.length)];used.add(e.n);return e};
+ const pick=(slot,isPat)=>{let c=pool.filter(e=>!used.has(e.n)&&(slot[0]==='@'?FN[slot.slice(1)].includes(e.n):isPat?e.p===slot:e.g===slot));if(!isPat){const a=c.filter(e=>!e.c);if(a.length)c=a}if(!c.length)return null;const e=c[Math.floor(R()*c.length)];used.add(e.n);return e};
  if(type==='CARDIO'){const ci=days.filter(d=>splitFor(days.length,wset.lvl,p.pur)[days.indexOf(d)]==='CARDIO').indexOf(mi),c=CARD[(ci+wset.seed)%3];
   items.push({n:c.n,sub:'심박이 오르는 유산소 · 러닝·사이클·로잉 중 선택',txt:c.d});
   for(const s of ['복근','복근']){const e=pick(s,false);if(e){const d=dose(e,0,p.pur,wset.lvl,wset.loc);items.push({n:e.n,sub:e.cue,txt:d.txt,sets:d.s})}}
   return {type,title:`유산소 · ${c.n}`,sh:dt.sh,items,mins:c.m+10};
  }
- let N={45:4,60:5,75:6,90:7}[wset.min]||5;if(p.pur==='cut')N=Math.max(3,N-1);
- for(const s of dt.s){if(items.length>=N)break;const isPat=s.length===2&&/^[a-z]+$/.test(s),e=pick(s,isPat);if(!e)continue;const d=dose(e,isPat,p.pur,wset.lvl,wset.loc);items.push({n:e.n,sub:e.cue,txt:d.txt,sets:d.s,kg:!e.t&&wset.loc==='g'})}
- let mins=10+items.reduce((a,x)=>a+(x.sets||3)*2.5,0);
+ let mins_extra=0,N={45:4,60:5,75:6,90:7}[wset.min]||5;if(p.pur==='cut')N=Math.max(3,N-1);
+ const add=(FOCUS[wset.body]||FOCUS.bal).add[type]||[],slots=[...dt.s.slice(0,2).map(x=>[x,0]),...add.map(x=>[x,1]),...dt.s.slice(2).map(x=>[x,0])];
+ for(const [s,f] of slots){if(items.length>=N)break;const isPat=s.length===2&&/^[a-z]+$/.test(s),e=pick(s,isPat);if(!e)continue;const d=dose(e,isPat||(s[0]==='@'&&e.c),p.pur,wset.lvl,wset.loc);items.push({n:e.n,sub:e.cue,txt:d.txt,sets:d.s,kg:!e.t&&wset.loc==='g',f})}
+ if(wset.body==='slim'&&p.pur!=='cut'){items.push({n:'마무리 서킷',sub:'쉬지 않고 이어서',txt:'점핑잭·마운틴 클라이머·스쿼트 40초씩 × 3바퀴'});mins_extra=12}
+ let mins=10+mins_extra+items.reduce((a,x)=>a+(x.sets||0)*2.5,0);
  if(p.pur==='cut'){items.push({n:'마무리 유산소',sub:'근력 운동 직후',txt:'존2 강도로 20분 (인클라인 걷기·사이클)'});mins+=20}
  return {type,title:dt.n,sh:dt.sh,items,mins:Math.round(mins/5)*5};
 }
@@ -650,7 +665,7 @@ function renderWorkout(){
  let h=`<div class="row" style="justify-content:space-between"><div><h2>${d.getMonth()+1}월 ${d.getDate()}일 (${WD[mon(wDate)]}) · ${esc(w.title)}</h2>`;
  if(w.type==='REST'){h+=`</div></div><p style="margin:12px 0 0">${['cut','keep'].includes(p.pur)?'가볍게 걷기 30분':'푹 쉬기 · 수면 7시간+'}</p>`;$('#woDay').innerHTML=h;return}
  h+=`<div class="mut">예상 ${w.mins}분 · ${dn}/${w.items.length} 완료${w.type!=='CARDIO'&&w.type!=='REC'?' · 웜업 먼저':''}</div></div></div><div style="margin-top:8px">`;
- h+=w.items.map((x,i)=>`<div class="wi ${lg.d[x.n]?'done':''}"><input type="checkbox" data-ck="${i}" ${lg.d[x.n]?'checked':''} aria-label="${esc(x.n)} 완료"><div><div class="nm">${esc(x.n)}</div><div class="dose">${esc(x.txt)}</div><small>${esc(x.sub)}</small></div>${x.kg?`<input type="number" inputmode="decimal" step="0.5" placeholder="kg" data-kg="${i}" value="${esc(lg.kg[x.n]||'')}" aria-label="${esc(x.n)} 중량">`:'<span></span>'}</div>`).join('')+'</div>';
+ h+=w.items.map((x,i)=>`<div class="wi ${lg.d[x.n]?'done':''}"><input type="checkbox" data-ck="${i}" ${lg.d[x.n]?'checked':''} aria-label="${esc(x.n)} 완료"><div><div class="nm">${esc(x.n)}${x.f?' <span class="tag">집중</span>':''}</div><div class="dose">${esc(x.txt)}</div><small>${esc(x.sub)}</small></div>${x.kg?`<input type="number" inputmode="decimal" step="0.5" placeholder="kg" data-kg="${i}" value="${esc(lg.kg[x.n]||'')}" aria-label="${esc(x.n)} 중량">`:'<span></span>'}</div>`).join('')+'</div>';
  $('#woDay').innerHTML=h;
  const allW=w.items.length>0&&dn===w.items.length;if(prevW[wDate]===false&&allW){confetti();toast('운동 완료! 스탬프 +1')}prevW[wDate]=allW;
 }
@@ -664,11 +679,13 @@ $('#woDay').addEventListener('change',e=>{const w=workoutFor(wDate),lg=wl(wDate)
 function renderWset(){const p=profile||SAMPLE,n=wset.days.length;
  $('#wsPur').innerHTML=`운동 목적: <b>${PURN[p.pur]}</b> · <a href="#goal">목표 설정에서 바꾸기</a>`;
  $('#wsDays').innerHTML=[...WD].map((c,i)=>`<button type="button" data-dy="${i}" aria-pressed="${wset.days.includes(i)}">${c}</button>`).join('');
- $('#wsLoc').value=wset.loc;$('#wsLvl').value=wset.lvl;$('#wsMin').value=wset.min;
+ $('#wsLoc').value=wset.loc;$('#wsBody').value=wset.body||'bal';$('#wsLvl').value=wset.lvl;$('#wsMin').value=wset.min;
  const sg=n===0?0:n<=2?1:n<=4?2:3,AN=['거의 안 움직임','가벼운 운동 주 1~3회','보통 운동 주 3~5회','고강도 운동 주 6~7회'];
  $('#wsHint').innerHTML=(n===7?'<div class="warn">7일 모두 고르면 마지막 날은 회복일로 바꿔 둬요. 주 1일 이상은 쉬어 주세요.</div>':'')+(profile&&profile.act!==sg?`<div class="mut" style="margin-top:10px">주 ${n}회 운동이면 활동량은 "${AN[sg]}"가 맞아요. <button class="ghost" id="wsAct" style="min-height:36px">활동량 맞추기</button></div>`:'');
  const days=wset.days.slice().sort(),sp=splitFor(n,wset.lvl,p.pur);
- $('#wsNotes').innerHTML=`<p><b>분할:</b> ${n?days.map((d,i)=>`${WD[d]} ${DT[sp[i]].n}`).join(' · '):'요일을 골라 주세요'}</p>
+ const FC=FOCUS[wset.body]||FOCUS.bal;
+ $('#wsNotes').innerHTML=`<p><b>목표 몸매 · ${FC.n}:</b> ${FC.tip}</p>
+<p><b>분할:</b> ${n?days.map((d,i)=>`${WD[d]} ${DT[sp[i]].n}`).join(' · '):'요일을 골라 주세요'}</p>
 <p><b>강도:</b> 각 세트는 마지막에 1~2회 더 할 수 있는 무게(RIR 1~2)로 해요. 처음 2주는 자세를 익히는 데 집중하세요.</p>
 <p><b>점진적 과부하:</b> 모든 세트에서 목표 횟수의 위쪽 끝을 채우면, 다음 주에 무게를 2.5~5% 올리거나 1회를 더해요.</p>
 <p><b>디로드:</b> 6~8주마다 1주는 세트 수를 절반으로 줄여 회복해요.</p>
@@ -676,7 +693,7 @@ function renderWset(){const p=profile||SAMPLE,n=wset.days.length;
 <p class="mut">통증이 있거나 지병이 있으면 시작 전에 전문가와 상의하세요.</p>`;
 }
 $('#wsDays').onclick=e=>{const b=e.target.closest('[data-dy]');if(!b)return;const i=+b.dataset.dy;wset.days=wset.days.includes(i)?wset.days.filter(x=>x!==i):wset.days.concat(i);save('wset',wset);renderWset();renderWorkout()};
-for(const [id,k] of [['#wsLoc','loc'],['#wsLvl','lvl'],['#wsMin','min']])$(id).onchange=()=>{wset[k]=k==='min'?+$(id).value:$(id).value;save('wset',wset);renderWset();renderWorkout()};
+for(const [id,k] of [['#wsLoc','loc'],['#wsLvl','lvl'],['#wsMin','min'],['#wsBody','body']])$(id).onchange=()=>{wset[k]=k==='min'?+$(id).value:$(id).value;save('wset',wset);renderWset();renderWorkout()};
 $('#wsNew').onclick=()=>{wset.seed=(wset.seed%997)+1;save('wset',wset);renderWorkout();toast('종목을 새로 짰어요. 기록한 체크·중량은 종목 이름별로 남아 있어요')};
 $('#wsHint').onclick=e=>{if(e.target.id!=='wsAct'||!profile)return;const n=wset.days.length;profile.act=n===0?0:n<=2?1:n<=4?2:3;save('profile',profile);fillGoal();renderWset();toast('활동량을 맞췄어요. 목표 칼로리가 다시 계산돼요')};
 function renderWorkoutAll(){renderWset();renderWorkout()}
