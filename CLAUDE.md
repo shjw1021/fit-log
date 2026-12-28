@@ -2,8 +2,8 @@
 
 ## 구조
 - 앱 전체가 `index.html` 하나에 있다(HTML·CSS·JS 인라인, 빌드 없음). 외부 리소스는 Google Fonts(IBM Plex Sans KR)뿐이다.
-- 스크립트는 `<body>` 끝의 `{ ... }` 블록 하나다. 섹션 순서: 음식 데이터(`RAW`) → 저장소 → 목표 계산(`targets`) → 오늘 기록 → 식단 템플릿(`TPL`, `solve`) → 목표 설정 → 기록 동기화(`collectAll`, `mergeVal`) → 영양 자동 검색·스마트 식단(`parseAI`/`parseLocal` 문장 입력 분석, `lights` 신호등, `cautions`, `recos` 다음 끼니 추천, `aiRun` AI 코치) ← (`lookupFood`: claude.ai는 `sample` + 웹 검색, GitHub 웹은 Open Food Facts) → 음식 DB → 운동(`EXR`, `DT`, `FOCUS` 목표 몸매, `splitFor`, `dose`, `workoutFor`) → 동기부여(`stats`, `missions`, 출석 달력 `renderCal`·`jumpDay`, 마스코트 `FACE`, `BADGE` 스티커, `confetti`) → 라우팅 → 계정 동기화.
-- 탭은 hash 라우팅을 쓴다: `#today`(미션·오늘 요약), `#workout`, `#plan`(식단 탭: 날짜 이동·문장 입력·코치·칼로리 링·끼니 기록), `#goal`, `#foods`. 7일 맞춤 식단 화면은 없앴다(`genPlan`·`TPL`·`solve`는 추천에 계속 씀, 저장 키 `plan`은 호환용으로 남김).
+- 스크립트는 `<body>` 끝의 `{ ... }` 블록 하나다. 섹션 순서: 음식 데이터(`RAW`) → 저장소 → 목표 계산(`targets`) → 오늘 기록 → 식단 템플릿(`TPL`, `solve`) → 목표 설정 → 기록 동기화(`collectAll`, `mergeVal`) → 영양 자동 검색·스마트 식단(`parseAI`/`parseLocal` 문장 입력 분석, `lights` 신호등, `cautions`, `recos` 다음 끼니 추천, `aiRun` AI 코치) ← (`lookupFood`: claude.ai는 `sample` + 웹 검색, GitHub 웹은 Open Food Facts) → 음식 DB → 운동(`EXR`, `DT`, `FOCUS` 목표 몸매, `splitFor`, `dose`, `workoutFor`) → 운동 도감(`POSE` 막대인형 자세 2프레임, `EXI` 종목별 근육·효과·주의, `openEx` 시트, `renderDex`) → 야간모드(`diet-ui-theme` 로컬 키, data-theme) → 동기부여(`stats`, `missions`, 출석 달력 `renderCal`·`jumpDay`, 마스코트 `FACE`, `BADGE` 스티커, `confetti`) → 라우팅 → 계정 동기화.
+- 헤더 제목은 '아이돌 데뷔 하루 전'. 탭은 hash 라우팅을 쓴다: `#today`(미션·오늘 요약·출석 달력), `#workout`, `#plan`(식단 탭: 날짜 이동·문장 입력·코치·칼로리 링·끼니 기록), `#goal`, `#foods`. 7일 맞춤 식단 화면은 없앴다(`genPlan`·`TPL`·`solve`는 추천에 계속 씀, 저장 키 `plan`은 호환용으로 남김).
 
 ## 데이터 (호환성 유지 필수)
 - 저장 키는 바꾸지 않는다: `profile`, `custom`, `weights`, `plan`, `wset`, `log-YYYY-MM-DD`, `wo-YYYY-MM-DD`.
@@ -20,6 +20,7 @@
 - 커밋 메시지는 한국어로 짧게 쓴다.
 
 ## 규칙
+- `EXR`에 종목을 추가하면 `EXI`에도 같은 이름으로 자세(`POSE` 키)·근육·효과·팁·주의를 넣는다.
 - 스마트 식단 문구는 굶기·극단적 제한을 권하지 않는다. 칼로리 부족(저녁까지 45~60% 미만)도 경고한다.
 - 1회량은 `myServ()`로 개인화한다(곡류·단백질 중 개수 단위가 아닌 음식만 목표 칼로리/2000 비율, 0.7~1.4배).
 - 목표 몸매는 `wset.bodies` 배열(복수 선택, 예전 `wset.body`도 읽음).
