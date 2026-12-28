@@ -301,6 +301,11 @@ details.notes summary h3::after{content:" ＋";color:var(--mut)}details.notes[op
 td button{box-shadow:none;border:2px solid var(--ol);color:var(--ink);background:var(--peach)}
 .dayNav button,#wkPrev,#wkNext{border-radius:50%}
 a{color:inherit}
+.adj{margin-top:10px;padding:8px 12px;border:2px solid var(--ol);border-radius:12px;background:var(--lav);font-size:15px}
+.chk{margin-top:12px;padding:12px;border:2px dashed color-mix(in srgb,var(--ol) 45%,transparent);border-radius:14px;display:grid;gap:8px}.chk b{font-weight:400}
+.chk .chips button[data-st=skip][aria-pressed=true]{background:var(--peach)}.chk .chips button[data-st=done][aria-pressed=true],.chk .chips button[data-rpe][aria-pressed=true]{background:var(--mint)}
+.tag.cy{background:var(--sky)}.hint{color:var(--ink)!important;opacity:.75}
+.week button.miss{border-style:dashed;background:var(--peach)}.week button.miss span::after{content:" ✕"}.week button.okd{background:var(--mint)}.week button.mk span{color:var(--acc)!important}
 .exn{display:inline-flex;align-items:center;gap:4px;min-height:0;padding:0;border:0;box-shadow:none;background:transparent!important;color:var(--ink)!important;font:inherit;text-align:start;text-decoration:underline dotted;text-underline-offset:3px}.exn svg{width:15px;height:15px;fill:none;stroke:var(--mut);stroke-width:2;flex:none}
 .wi.done .exn{color:var(--mut)!important}
 .fig{width:100%;height:auto;display:block}.fig polyline,.fig .gd,.fig .eq{fill:none;stroke:var(--ol);stroke-linecap:round;stroke-linejoin:round}
@@ -574,7 +579,7 @@ async function collectAll(){const out={};
  return out}
 function mergeVal(k,cur,inc){
  if(k.startsWith('log-')){const m=new Map((cur||[]).map(e=>[e.id,e]));for(const e of inc||[])m.set(e.id,e);return [...m.values()].sort((a,b)=>(a.at||0)-(b.at||0))}
- if(k.startsWith('wo-'))return {d:Object.assign({},cur&&cur.d,inc&&inc.d),kg:Object.assign({},cur&&cur.kg,inc&&inc.kg)};
+ if(k.startsWith('wo-'))return {...(cur||{}),...(inc||{}),d:Object.assign({},cur&&cur.d,inc&&inc.d),kg:Object.assign({},cur&&cur.kg,inc&&inc.kg)};
  if(k==='custom'){const m=new Map((cur||[]).map(f=>[f.n,f]));for(const f of inc||[])m.set(f.n,f);return [...m.values()]}
  if(k==='weights'){const m=new Map((cur||[]).map(w=>[w.d,w]));for(const w of inc||[])m.set(w.d,w);return [...m.values()]}
  return inc}
@@ -667,7 +672,7 @@ function dose(ex,comp,pur,lvl,loc){let[s,r,rest]=SCH[pur][comp?0:1];if(lvl==='b'
  if(ex.n==='풀업')r='가능한 만큼(1~2회 여유)';else if(loc==='h')r=comp?'10–15':'15–20';
  return {s,txt:`${s}세트 × ${r}${ex.n==='풀업'?'':'회'} · 휴식 ${rest}`};
 }
-function workoutFor(date){
+function basePlan(date){
  const p=profile||SAMPLE,mi=mon(date),days=wset.days.slice().sort(),k=days.indexOf(mi);
  if(k<0)return {type:'REST',title:'휴식',sh:'휴식',items:[],mins:0};
  const type=splitFor(days.length,wset.lvl,p.pur)[k],dt=DT[type];
@@ -688,18 +693,51 @@ function workoutFor(date){
  return {type,title:dt.n,sh:dt.sh,items,mins:Math.round(mins/5)*5};
 }
 const wl=d=>wlogs[d]||(wlogs[d]=L('wo-'+d)||{d:{},kg:{}});
+/* adaptive plan: daily check → makeup / carry-over / deload / load hints */
+const addD=(s,k)=>{const d=pd(s);d.setDate(d.getDate()+k);return ds(d)};
+const woRaw=s=>wlogs[s]||L('wo-'+s)||null;
+function wStatus(s,bp){const lg=woRaw(s)||{d:{}};if(lg.st)return lg.st;const n=bp.items.filter(x=>(lg.d||{})[x.n]).length;if(bp.items.length&&n===bp.items.length)return 'done';if(n>0)return 'part';return s<ds(new Date())?'skip':'none'}
+function workoutFor(date){
+ const b=basePlan(date),days=wset.days.slice().sort();let res=Object.assign({},b,{items:b.items.slice(),notes:[]});if(!days.length)return res;
+ const m0=addD(date,-mon(date));let allowed=Math.max(0,7-days.length-1),q=[],mk=null;
+ for(let i=0;i<7;i++){const s=addD(m0,i);if(s>date)break;const bp=s===date?b:basePlan(s);
+  if(bp.type!=='REST'&&bp.type!=='REC'){if(s<date&&wStatus(s,bp)==='skip')q.push(s)}
+  else if(bp.type==='REST'&&q.length&&allowed>0){const src=q.shift();allowed--;if(s===date)mk=src}}
+ if(mk){const sp=basePlan(mk),md=pd(mk);res=Object.assign({},sp,{items:sp.items.slice(),title:`보충 · ${sp.title}`,sh:'보충',makeup:mk,notes:[`${md.getMonth()+1}/${md.getDate()}(${WD[mon(mk)]}) ${sp.title} 운동을 못 해서 오늘로 옮겼어요`]})}
+ if(res.items.some(x=>x.sets)){for(let k=1;k<=3;k++){const s=addD(date,-k),bp=basePlan(s);if(!bp.items.some(x=>x.sets))continue;
+   if(wStatus(s,bp)==='part'){const lg=woRaw(s)||{d:{}},left=bp.items.filter(x=>x.sets&&!(lg.d||{})[x.n]&&!res.items.some(y=>y.n===x.n)).slice(0,2);
+    if(left.length){const fin=res.items.findIndex(x=>!x.sets&&x.n.startsWith('마무리'));const add=left.map(x=>Object.assign({},x,{carry:1}));if(fin>=0)res.items.splice(fin,0,...add);else res.items.push(...add);
+     res.notes.push(`${pd(s).getMonth()+1}/${pd(s).getDate()}에 못 끝낸 ${left.map(x=>x.n).join('·')}를 이어서 해요`);res.mins=(res.mins||0)+left.reduce((a,x)=>a+x.sets*2.5,0)}}
+   break}}
+ let hard=0;for(let k=1;k<=7;k++){const lg=woRaw(addD(date,-k));if(lg&&lg.rpe==='hard')hard++}
+ if(hard>=2&&res.items.some(x=>x.sets>2)){res.items=res.items.map(x=>x.sets>2?Object.assign({},x,{sets:x.sets-1,txt:x.txt.replace(/^(\d+)세트/,(m,a)=>`${a-1}세트`)}):x);res.notes.push('최근 힘들었던 날이 많아서 세트를 하나씩 줄였어요')}
+ return res}
+const RPN={easy:'쉬움',ok:'적당',hard:'힘듦'};
+function loadHint(n,date){for(let k=1;k<=21;k++){const lg=woRaw(addD(date,-k));if(lg&&lg.kg&&lg.kg[n]){const kg=+lg.kg[n];if(!(kg>0))return null;const r=lg.rpe,sug=r==='easy'?kg+2.5:kg;return {sug,txt:`지난 ${kg}kg${r?` · ${RPN[r]}`:''} → ${sug}kg${r==='easy'?' ↑':''}`}}}return null}
+function checkHtml(w,st,lg){if(wDate>ds(new Date())||!w.items.length)return '';
+ const B=(k,t,cur,attr)=>`<button type="button" ${attr}="${k}" aria-pressed="${cur===k}">${t}</button>`;
+ return `<div class="chk"><b>${wDate===ds(new Date())?'오늘':'이날'} 운동 어땠어요?</b><div class="chips">${[['done','다 했어요'],['part','일부만'],['skip','못 했어요']].map(([k,t])=>B(k,t,st,'data-st')).join('')}</div>
+ ${st==='done'||st==='part'?`<div class="chips">${[['easy','쉬웠어요'],['ok','적당'],['hard','힘들었어요']].map(([k,t])=>B(k,t,lg.rpe,'data-rpe')).join('')}</div>`:''}</div>`}
+$('#woDay').addEventListener('click',e=>{const b=e.target.closest('[data-st],[data-rpe]');if(!b)return;const w=workoutFor(wDate),lg=wl(wDate);
+ if(b.dataset.st){const k=b.dataset.st;if(k==='done')w.items.forEach(x=>lg.d[x.n]=1);lg.st=k;if(k==='skip')delete lg.rpe;
+  toast(k==='skip'?'괜찮아요! 이번 주 쉬는 날에 보충 운동을 넣었어요':k==='part'?'남은 종목은 다음 운동에 이어서 넣었어요':'잘했어요! 난이도도 골라 주세요')}
+ else{lg.rpe=b.dataset.rpe;toast(lg.rpe==='easy'?'다음엔 무게를 2.5kg 올려 볼게요':lg.rpe==='hard'?'다음엔 무게 유지 · 힘든 날이 이어지면 세트를 줄여요':'좋아요, 지금 강도 유지')}
+ save('wo-'+wDate,lg);renderWorkout();renderToday()});
+
+
 async function loadWo(d){wl(d);if(synced){try{const v=await rd('wo-'+d);if(v!==undefined){wlogs[d]=v;SL('wo-'+d,v);if(location.hash==='#workout')renderWorkout()}}catch(e){}}}
 function renderWorkout(){
  const p=profile||SAMPLE,ws=pd(wDate);ws.setDate(ws.getDate()-mon(wDate));const today=ds(new Date()),cells=[];
- for(let i=0;i<7;i++){const d=new Date(ws);d.setDate(ws.getDate()+i);const s=ds(d),w=workoutFor(s),lg=wl(s),done=w.items.filter(x=>lg.d[x.n]).length;cells.push({s,d,w,done})}
+ for(let i=0;i<7;i++){const d=new Date(ws);d.setDate(ws.getDate()+i);const s=ds(d),w=workoutFor(s),lg=wl(s),done=w.items.filter(x=>lg.d[x.n]).length,stt=w.items.length&&s<=today?wStatus(s,w):'';cells.push({s,d,w,done,stt})}
  const a=cells[0].d,b=cells[6].d;$('#wkLbl').textContent=`${a.getMonth()+1}/${a.getDate()} – ${b.getMonth()+1}/${b.getDate()}`;
  {const tr=cells.filter(c=>c.w.items.length&&c.w.type!=='REC');$('#wkCnt').textContent=tr.length?`${tr.filter(c=>c.done===c.w.items.length).length}/${tr.length}`:''}
- $('#week').innerHTML=cells.map((c,i)=>`<button class="${c.w.type==='REST'?'rest':''} ${c.s===today?'today':''}" data-wd="${c.s}" aria-pressed="${c.s===wDate}"><small>${WD[i]}</small><b>${c.d.getDate()}</b><span>${c.w.sh}</span>${c.w.items.length?`<div class="dots"><i style="width:${c.done/c.w.items.length*100}%"></i></div>`:''}</button>`).join('');
+ $('#week').innerHTML=cells.map((c,i)=>`<button class="${c.w.type==='REST'?'rest':''} ${c.s===today?'today':''} ${c.stt==='skip'?'miss':c.stt==='done'?'okd':''} ${c.w.makeup?'mk':''}" data-wd="${c.s}" aria-pressed="${c.s===wDate}"><small>${WD[i]}</small><b>${c.d.getDate()}</b><span>${c.w.sh}</span>${c.w.items.length?`<div class="dots"><i style="width:${c.done/c.w.items.length*100}%"></i></div>`:''}</button>`).join('');
  const w=workoutFor(wDate),lg=wl(wDate),d=pd(wDate),dn=w.items.filter(x=>lg.d[x.n]).length;
  let h=`<div class="row" style="justify-content:space-between"><div><h2>${d.getMonth()+1}월 ${d.getDate()}일 (${WD[mon(wDate)]}) · ${esc(w.title)}</h2>`;
  if(w.type==='REST'){h+=`</div></div><p style="margin:12px 0 0">${['cut','keep'].includes(p.pur)?'가볍게 걷기 30분':'푹 쉬기 · 수면 7시간+'}</p>`;$('#woDay').innerHTML=h;return}
- h+=`<div class="mut">예상 ${w.mins}분 · ${dn}/${w.items.length} 완료${w.type!=='CARDIO'&&w.type!=='REC'?' · 웜업 먼저':''}</div></div></div><div style="margin-top:8px">`;
- h+=w.items.map((x,i)=>`<div class="wi ${lg.d[x.n]?'done':''}"><input type="checkbox" data-ck="${i}" ${lg.d[x.n]?'checked':''} aria-label="${esc(x.n)} 완료"><div><div class="nm">${EXI[x.n]?`<button class="exn" data-ex="${esc(x.n)}">${esc(x.n)}<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>`:esc(x.n)}${x.f?' <span class="tag">집중</span>':''}</div><div class="dose">${esc(x.txt)}</div><small>${esc(x.sub)}</small></div>${x.kg?`<input type="number" inputmode="decimal" step="0.5" placeholder="kg" data-kg="${i}" value="${esc(lg.kg[x.n]||'')}" aria-label="${esc(x.n)} 중량">`:'<span></span>'}</div>`).join('')+'</div>';
+ const st=wStatus(wDate,w);
+ h+=`<div class="mut">예상 ${Math.round(w.mins/5)*5}분 · ${dn}/${w.items.length} 완료${w.type!=='CARDIO'&&w.type!=='REC'?' · 웜업 먼저':''}</div></div></div>${(w.notes||[]).map(n=>`<div class="adj">${esc(n)}</div>`).join('')}${checkHtml(w,st,lg)}<div style="margin-top:8px">`;
+ h+=w.items.map((x,i)=>`<div class="wi ${lg.d[x.n]?'done':''}"><input type="checkbox" data-ck="${i}" ${lg.d[x.n]?'checked':''} aria-label="${esc(x.n)} 완료"><div><div class="nm">${EXI[x.n]?`<button class="exn" data-ex="${esc(x.n)}">${esc(x.n)}<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>`:esc(x.n)}${x.f?' <span class="tag">집중</span>':''}${x.carry?' <span class="tag cy">이월</span>':''}</div><div class="dose">${esc(x.txt)}</div><small>${esc(x.sub)}</small>${x.kg&&loadHint(x.n,wDate)?`<small class="hint">${esc(loadHint(x.n,wDate).txt)}</small>`:''}</div>${x.kg?`<input type="number" inputmode="decimal" step="0.5" placeholder="${x.kg&&loadHint(x.n,wDate)?loadHint(x.n,wDate).sug:'kg'}" data-kg="${i}" value="${esc(lg.kg[x.n]||'')}" aria-label="${esc(x.n)} 중량">`:'<span></span>'}</div>`).join('')+'</div>';
  $('#woDay').innerHTML=h;
  const allW=w.items.length>0&&dn===w.items.length;if(prevW[wDate]===false&&allW){confetti();toast('운동 완료! 스탬프 +1')}prevW[wDate]=allW;
 }
@@ -707,7 +745,7 @@ $('#week').onclick=e=>{const b=e.target.closest('[data-wd]');if(!b)return;wDate=
 const wkMove=n=>{const d=pd(wDate);d.setDate(d.getDate()+n*7);wDate=ds(d);loadWo(wDate);renderWorkout()};
 $('#wkPrev').onclick=()=>wkMove(-1);$('#wkNext').onclick=()=>wkMove(1);
 $('#woDay').addEventListener('change',e=>{const w=workoutFor(wDate),lg=wl(wDate),t=e.target;
- if(t.dataset.ck){const n=w.items[+t.dataset.ck].n;if(t.checked)lg.d[n]=1;else delete lg.d[n]}
+ if(t.dataset.ck){const n=w.items[+t.dataset.ck].n;if(t.checked)lg.d[n]=1;else delete lg.d[n];delete lg.st}
  else if(t.dataset.kg){const n=w.items[+t.dataset.kg].n;if(t.value)lg.kg[n]=t.value;else delete lg.kg[n]}else return;
  save('wo-'+wDate,lg);renderWorkout();if(wDate===day)renderToday()});
 function renderWset(){const p=profile||SAMPLE,n=wset.days.length;

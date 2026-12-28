@@ -2,13 +2,13 @@
 
 ## 구조
 - 앱 전체가 `index.html` 하나에 있다(HTML·CSS·JS 인라인, 빌드 없음). 외부 리소스는 Google Fonts(IBM Plex Sans KR)뿐이다.
-- 스크립트는 `<body>` 끝의 `{ ... }` 블록 하나다. 섹션 순서: 음식 데이터(`RAW`) → 저장소 → 목표 계산(`targets`) → 오늘 기록 → 식단 템플릿(`TPL`, `solve`) → 목표 설정 → 기록 동기화(`collectAll`, `mergeVal`) → 영양 자동 검색·스마트 식단(`parseAI`/`parseLocal` 문장 입력 분석, `lights` 신호등, `cautions`, `recos` 다음 끼니 추천, `aiRun` AI 코치) ← (`lookupFood`: claude.ai는 `sample` + 웹 검색, GitHub 웹은 Open Food Facts) → 음식 DB → 운동(`EXR`, `DT`, `FOCUS` 목표 몸매, `splitFor`, `dose`, `workoutFor`) → 운동 도감(`POSE` 막대인형 자세 2프레임, `EXI` 종목별 근육·효과·주의, `openEx` 시트, `renderDex`) → 야간모드(`diet-ui-theme` 로컬 키, data-theme) → 동기부여(`stats`, `missions`, 출석 달력 `renderCal`·`jumpDay`, 마스코트 `FACE`, `BADGE` 스티커, `confetti`) → 라우팅 → 계정 동기화.
+- 스크립트는 `<body>` 끝의 `{ ... }` 블록 하나다. 섹션 순서: 음식 데이터(`RAW`) → 저장소 → 목표 계산(`targets`) → 오늘 기록 → 식단 템플릿(`TPL`, `solve`) → 목표 설정 → 기록 동기화(`collectAll`, `mergeVal`) → 영양 자동 검색·스마트 식단(`parseAI`/`parseLocal` 문장 입력 분석, `lights` 신호등, `cautions`, `recos` 다음 끼니 추천, `aiRun` AI 코치) ← (`lookupFood`: claude.ai는 `sample` + 웹 검색, GitHub 웹은 Open Food Facts) → 음식 DB → 운동(`EXR`, `DT`, `FOCUS` 목표 몸매, `splitFor`, `dose`, `basePlan` 기본 계획 → `workoutFor` 조정 계획: 못 한 날은 같은 주 쉬는 날로 보충(쉬는 날 1일은 남김), 일부만 한 날의 남은 종목 2개 이월, 최근 7일 '힘듦' 2회 이상이면 세트 -1, `loadHint` 지난 중량·난이도로 다음 무게 추천) → 운동 도감(`POSE` 막대인형 자세 2프레임, `EXI` 종목별 근육·효과·주의, `openEx` 시트, `renderDex`) → 야간모드(`diet-ui-theme` 로컬 키, data-theme) → 동기부여(`stats`, `missions`, 출석 달력 `renderCal`·`jumpDay`, 마스코트 `FACE`, `BADGE` 스티커, `confetti`) → 라우팅 → 계정 동기화.
 - 헤더 제목은 '아이돌 데뷔 하루 전'. 탭은 hash 라우팅을 쓴다: `#today`(미션·오늘 요약·출석 달력), `#workout`, `#plan`(식단 탭: 날짜 이동·문장 입력·코치·칼로리 링·끼니 기록), `#goal`, `#foods`. 7일 맞춤 식단 화면은 없앴다(`genPlan`·`TPL`·`solve`는 추천에 계속 씀, 저장 키 `plan`은 호환용으로 남김).
 
 ## 데이터 (호환성 유지 필수)
 - 저장 키는 바꾸지 않는다: `profile`, `custom`, `weights`, `plan`, `wset`, `log-YYYY-MM-DD`, `wo-YYYY-MM-DD`.
 - localStorage에는 접두사 `diet:`를 붙여 저장한다. claude.ai에서는 `claude.use('db')`의 `data/users/<uid>/<key>` 문서에 `{v: JSON문자열}`로 저장한다.
-- 식단 기록 항목 `{id,n,g,m,k,C,P,F,Na,at}`, 운동 기록 `{d:{종목명:1}, kg:{종목명:'60'}}`. 필드를 추가하는 건 괜찮지만, 이름을 바꾸거나 없애면 기존 기록이 깨진다.
+- 식단 기록 항목 `{id,n,g,m,k,C,P,F,Na,at}`, 운동 기록 `{d:{종목명:1}, kg:{종목명:'60'}, st:'done|part|skip', rpe:'easy|ok|hard'}`(st·rpe는 선택). 필드를 추가하는 건 괜찮지만, 이름을 바꾸거나 없애면 기존 기록이 깨진다.
 - 운동 기록은 종목 이름으로 연결되므로, `EXR`의 종목 이름을 바꾸면 과거 체크·중량이 끊긴다.
 
 ## 동기화
