@@ -448,10 +448,12 @@ td button{background:var(--fill)!important;color:var(--cP)!important}
 .fhead{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px 10px;padding-top:max(14px,env(safe-area-inset-top));background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
 .fhead h2{font-size:28px!important;font-weight:700!important}.fhead button{min-height:36px;padding:0 14px;border-radius:999px!important}
 .fhead .fsub{display:block;font-size:14px;margin-top:2px}.fbody .coach{margin-top:0}.dmenu{margin:4px 0 16px}
-#dcal .cd{min-height:64px}#dcal .cd b{font-size:15px}.dk{font-size:12px;color:var(--mut);line-height:1;min-height:12px}#dcal .cd.pf .dk{color:var(--acc);font-weight:600}
-.md{display:flex;gap:3px}.md i{width:5px;height:5px;border-radius:50%;background:var(--ol);opacity:.5}.md i.on{background:var(--acc);opacity:1}
-#dcal .cd.sel{box-shadow:inset 0 0 0 2px var(--ink)!important}
-.lgd{width:12px!important;height:12px!important;border-radius:4px!important}.lgd.at{background:color-mix(in srgb,var(--acc) 10%,var(--card))}.lgd.pf{background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+#dcal .cd{min-height:60px;position:relative}#dcal .cd b{font-size:15px}.dk{font-size:12px;line-height:1.1;min-height:13px;color:var(--mut)}
+#dcal .cd.dg-g{background:color-mix(in srgb,var(--acc) 12%,var(--card))!important}#dcal .cd.dg-g .dk{color:var(--acc)}
+#dcal .cd.dg-y{background:color-mix(in srgb,var(--cC) 16%,var(--card))!important}#dcal .cd.dg-y .dk{color:var(--cC);font-weight:600}
+#dcal .cd.dg-r{background:color-mix(in srgb,var(--cP) 14%,var(--card))!important}#dcal .cd.dg-r .dk{color:var(--cP);font-weight:600}
+.dgd{display:none}#dcal .cd.sel{box-shadow:inset 0 0 0 2px var(--ink)!important}
+.lgd{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:2px}.lgd.g{background:var(--acc)}.lgd.y{background:var(--cC)}.lgd.r{background:var(--cP)}
 .dexrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:0 16px}
 #guidePage .notes p{margin:0 0 12px}
 .fbody .chips button{background:var(--card)!important}.fbody .card .chips button{background:var(--fill)!important}.fbody .chips button[aria-pressed=true]{background:var(--acc)!important}.fbody .card .chips button[aria-pressed=true]{background:var(--acc)!important}
@@ -1138,20 +1140,26 @@ try{const t=localStorage.getItem(THK);if(t==='dark'||t==='light')document.docume
 $('#thBtn').onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem(THK,t)}catch(e){}setThemeBtn()};
 setThemeBtn();
 
-/* diet calendar page */
+/* diet calendar page: daily diagnosis */
 let dcalM=new Date();dcalM.setDate(1);
-function renderDietCal(){const {lg}=dayData(),y=dcalM.getFullYear(),m=dcalM.getMonth(),n=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7,today=ds(new Date()),tk=targets(profile).kcal;
- let rec=0,hit=0,sumK=0,cells='<i></i>'.repeat(off);
- for(let d=1;d<=n;d++){const s=ds(new Date(y,m,d)),list=lg[s]||[],k=sum(list).k,ml=['아침','점심','저녁'].map(x=>list.some(e=>e.m===x)),fu=s>today,ok=list.length&&Math.abs(k-tk)<=tk*.1;
-  if(list.length&&!fu){rec++;sumK+=k;if(ok)hit++}
-  cells+=`<button class="cd ${ok?'pf':list.length?'at':''} ${s===today?'td':''} ${s===day?'sel':''} ${fu?'fu':''}" data-dd="${s}" aria-label="${m+1}월 ${d}일 ${list.length?r0(k)+'kcal':'기록 없음'}"><b>${d}</b><small class="dk">${list.length?r0(k):''}</small><span class="md">${ml.map(x=>`<i class="${x?'on':''}"></i>`).join('')}</span></button>`}
+const SHORT={'칼로리':'열량','단백질':'단백','탄수':'탄수','지방':'지방','나트륨':'나트륨'};
+function dayDiag(s,list){const t=targets(profile),now=new Date(),h=s===ds(now)?now.getHours()+now.getMinutes()/60:23.9,L=lights(sum(list),t,h,(profile||SAMPLE).pur);
+ const bad=L.filter(l=>l.c==='r').concat(L.filter(l=>l.c==='y'));return {lv:bad.length?bad[0].c:'g',top:bad[0]||null,bad}}
+function renderDietCal(){const {lg}=dayData(),y=dcalM.getFullYear(),m=dcalM.getMonth(),n=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7,today=ds(new Date());
+ let cnt={g:0,y:0,r:0},iss={},cells='<i></i>'.repeat(off);
+ for(let d=1;d<=n;d++){const s=ds(new Date(y,m,d)),list=lg[s]||[],fu=s>today;let cls='',lab='';
+  if(list.length&&!fu){const D=dayDiag(s,list);cnt[D.lv]++;D.bad.forEach(l=>{const k=`${l.n} ${l.x}`;iss[k]=(iss[k]||0)+1});
+   cls='dg-'+D.lv;lab=D.top?`${SHORT[D.top.n]}${/부족/.test(D.top.x)?'↓':'↑'}`:'좋음'}
+  cells+=`<button class="cd ${cls} ${s===today?'td':''} ${s===day?'sel':''} ${fu?'fu':''}" data-dd="${s}" aria-label="${m+1}월 ${d}일 ${lab||'기록 없음'}"><b>${d}</b><small class="dk">${lab}</small>${cls?'<i class="dgd"></i>':''}</button>`}
+ const topIss=Object.entries(iss).sort((a,b)=>b[1]-a[1])[0];
  $('#dcal').innerHTML=`<div class="row" style="justify-content:space-between"><div class="row"><button class="ghost cm" data-dm="-1" aria-label="이전 달">◀</button><b class="cml">${y}. ${m+1}</b><button class="ghost cm" data-dm="1" aria-label="다음 달">▶</button></div></div>
- <div class="csum"><span><b>${rec}</b>일 기록</span><span>평균 <b>${rec?r0(sumK/rec).toLocaleString():0}</b> kcal</span><span>목표 ±10% <b>${hit}</b>일</span></div>
- <div class="cgrid">${[...WD].map(c=>`<small>${c}</small>`).join('')}${cells}</div>
- <div class="clg"><span><i class="lgd at"></i>기록한 날</span><span><i class="lgd pf"></i>목표 칼로리 ±10%</span><span>점 3개 = 아침·점심·저녁</span></div>`;
- const tm=new Date();tm.setDate(1);$('#mCal').textContent=dcalM.getFullYear()===tm.getFullYear()&&dcalM.getMonth()===tm.getMonth()?`이번 달 ${rec}일 기록`:`${m+1}월 ${rec}일 기록`}
+ <div class="csum"><span><i class="lgd g"></i>좋음 <b>${cnt.g}</b>일</span><span><i class="lgd y"></i>주의 <b>${cnt.y}</b>일</span><span><i class="lgd r"></i>경고 <b>${cnt.r}</b>일</span></div>
+ ${topIss?`<div class="mut" style="margin:-4px 0 12px">가장 잦은 문제 · ${esc(topIss[0])} ${topIss[1]}일</div>`:''}
+ <div class="cgrid">${[...WD].map(c=>`<small>${c}</small>`).join('')}${cells}</div>`;
+ const tm=new Date();tm.setDate(1);const tot=cnt.g+cnt.y+cnt.r;$('#mCal').textContent=tot?`${dcalM.getFullYear()===tm.getFullYear()&&dcalM.getMonth()===tm.getMonth()?'이번 달':`${m+1}월`} 좋음 ${cnt.g} · 주의 ${cnt.y+cnt.r}`:'기록 없음'}
 $('#dcal').onclick=e=>{const c=e.target.closest('[data-dm]');if(c){dcalM.setMonth(dcalM.getMonth()+ +c.dataset.dm);renderDietCal();return}
- const b=e.target.closest('[data-dd]');if(!b)return;day=b.dataset.dd;if(!logs[day])logs[day]=L('log-'+day)||[];closePage();scrollTo(0,0);
+ const b=e.target.closest('[data-dd]');if(!b)return;day=b.dataset.dd;if(!logs[day])logs[day]=L('log-'+day)||[];closePage();
+ const go=()=>{renderToday();if((logs[day]||[]).length)openPage('diagPage')};go();
  if(synced)rd('log-'+day).then(v=>{if(v!==undefined){logs[day]=v;SL('log-'+day,v);renderToday()}}).catch(()=>{})};
 
 /* ---------- routing ---------- */
