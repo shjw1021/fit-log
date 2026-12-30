@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>식단·운동 관리</title>
-<meta name="claude:search" content="식단·운동 관리 앱(헤더 제목 '아이돌 데뷔 하루 전'). 운동 도감에 종목별 자세 그림과 효과, 야간모드 버튼. 아이폰 기본 앱처럼 깔끔한 회색 배경·흰 카드·파란 강조색 하나의 미니멀 디자인, 하단 탭 바. 운동 목적과 가능한 요일·장소·경력에 맞춰 요일별 부위, 종목, 세트·횟수·휴식을 짠 주간 운동 일정을 만들고 체크·중량을 기록한다. 음식을 검색해 그램 단위로 기록하면 칼로리와 탄수화물·단백질·지방·나트륨 중량을 하루 단위로 합산하고, 키·체중·목표 체중·운동 목적으로 목표 칼로리와 매크로를 계산해 7일 맞춤 식단을 만들어 준다. 진한 녹색 헤더와 칼로리 링, 매크로 막대가 있는 칼로리 계산기·식단 플래너 형태.">
+<meta name="claude:search" content="식단·운동 관리 앱(헤더 제목 '데뷔 하루 전'). 운동 도감에 종목별 자세 그림과 효과, 야간모드 버튼. 아이폰 기본 앱처럼 깔끔한 회색 배경·흰 카드·파란 강조색 하나의 미니멀 디자인, 하단 탭 바. 운동 목적과 가능한 요일·장소·경력에 맞춰 요일별 부위, 종목, 세트·횟수·휴식을 짠 주간 운동 일정을 만들고 체크·중량을 기록한다. 음식을 검색해 그램 단위로 기록하면 칼로리와 탄수화물·단백질·지방·나트륨 중량을 하루 단위로 합산하고, 키·체중·목표 체중·운동 목적으로 목표 칼로리와 매크로를 계산해 7일 맞춤 식단을 만들어 준다. 진한 녹색 헤더와 칼로리 링, 매크로 막대가 있는 칼로리 계산기·식단 플래너 형태.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--ink:light-dark(#000,#fff);--mut:light-dark(#8a8a8e,#8d8d93);--card:light-dark(#fff,#1c1c1e);--line:light-dark(#e5e5ea,#38383a);--ol:light-dark(#c7c7cc,#48484a);--sh:transparent;--g:var(--bg);--acc:light-dark(#007aff,#0a84ff);--cC:light-dark(#ff9500,#ff9f0a);--cP:light-dark(#ff3b30,#ff453a);--cF:light-dark(#34c759,#30d158);--cN:light-dark(#8e8e93,#8e8e93);--fill:light-dark(#f2f2f7,#2c2c2e);--butter:var(--fill);--mint:var(--fill);--lav:var(--fill);--peach:var(--fill);--sky:var(--fill)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -35,7 +35,7 @@ nav button{background:transparent;color:#dfeadb;border-radius:12px 12px 0 0;font
 nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
 </style>
 <header>
-<div class="wrap hd"><div><h1>아이돌 데뷔 하루 전</h1><div class="say" id="say">안녕!</div><div class="hrow"><button class="hbtn" id="thBtn" type="button" aria-pressed="false"><span>야간</span></button><div id="sync">저장: 이 기기</div></div></div><svg class="ill" id="ill" viewBox="0 0 220 120" aria-hidden="true">
+<div class="wrap hd"><div><h1>데뷔 하루 전</h1><div class="say" id="say">안녕!</div><div class="hrow"><button class="hbtn" id="thBtn" type="button" aria-pressed="false"><span>야간</span></button><div id="sync">저장: 이 기기</div></div></div><svg class="ill" id="ill" viewBox="0 0 220 120" aria-hidden="true">
 <g stroke="var(--ol)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
 <path d="M38 22c-6 6 6 10 0 16M54 18c-6 6 6 10 0 16M70 22c-6 6 6 10 0 16" fill="none"/>
 <path d="M20 58h100a50 44 0 0 1-100 0z" fill="var(--lav)"/>
@@ -104,13 +104,14 @@ main{padding:20px 0 60px}.view{display:none}.view.on{display:block}
 </div>
 </div>
 
-<div class="dexrow dmenu"><button class="card dexbtn" data-page="diagPage" type="button"><span>진단</span><small id="mDiag"></small><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="card dexbtn" data-page="recoPage" type="button"><span>식단 추천</span><small id="mReco"></small><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="card dexbtn" data-page="mealPage" type="button"><span>아침·점심·저녁 기록</span><small id="mMeal"></small><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
 <div class="card hero">
 <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 999"/></svg>
 <div class="in"><span class="mut" id="ringTop">남은 칼로리</span><span class="big" id="ringNum"></span><span class="mut" id="ringSub"></span></div></div>
 <div><div class="bars" id="bars"></div>
 <div style="margin-top:18px"><div class="split" id="split"></div><div class="legend" id="splitLg"></div></div></div>
 </div>
+
+<div class="dexrow dmenu"><button class="card dexbtn" data-page="diagPage" type="button"><span>진단</span><small id="mDiag"></small><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="card dexbtn" data-page="recoPage" type="button"><span>식단 추천</span><small id="mReco"></small><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="card dexbtn" data-page="mealPage" type="button"><span>아침·점심·저녁 기록</span><small id="mMeal"></small><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="card dexbtn" data-page="dcalPage" type="button"><span>식단 캘린더</span><small id="mCal"></small><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
 
 <style>
 .meals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:20px}
@@ -191,6 +192,7 @@ main{padding:20px 0 60px}.view{display:none}.view.on{display:block}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:none;gap:10px;align-items:center;z-index:9;max-width:calc(100% - 32px)}
 #toast button{min-height:38px;background:transparent;color:var(--bg);text-decoration:underline}
 </style>
+<div id="dcalPage" class="fpage" hidden role="dialog" aria-modal="true" aria-labelledby="dcalT"><div class="fhead"><div><h2 id="dcalT">식단 캘린더</h2><span class="mut fsub"></span></div><button class="ghost fx" type="button">닫기</button></div><div class="fbody"><div class="card" id="dcal"></div></div></div>
 <div id="diagPage" class="fpage" hidden role="dialog" aria-modal="true" aria-labelledby="diagT"><div class="fhead"><div><h2 id="diagT">진단</h2><span class="mut fsub"></span></div><button class="ghost fx" type="button">닫기</button></div><div class="fbody"><div class="card coach" id="diag"></div></div></div>
 <div id="recoPage" class="fpage" hidden role="dialog" aria-modal="true" aria-labelledby="recoT"><div class="fhead"><div><h2 id="recoT">식단 추천</h2><span class="mut fsub"></span></div><button class="ghost fx" type="button">닫기</button></div><div class="fbody"><div class="card coach" id="reco"></div></div></div>
 <div id="mealPage" class="fpage" hidden role="dialog" aria-modal="true" aria-labelledby="mealT"><div class="fhead"><div><h2 id="mealT">아침·점심·저녁 기록</h2><span class="mut fsub"></span></div><button class="ghost fx" type="button">닫기</button></div><div class="fbody"><div class="meals" id="meals" style="margin-top:0"></div></div></div>
@@ -446,6 +448,10 @@ td button{background:var(--fill)!important;color:var(--cP)!important}
 .fhead{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px 10px;padding-top:max(14px,env(safe-area-inset-top));background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
 .fhead h2{font-size:28px!important;font-weight:700!important}.fhead button{min-height:36px;padding:0 14px;border-radius:999px!important}
 .fhead .fsub{display:block;font-size:14px;margin-top:2px}.fbody .coach{margin-top:0}.dmenu{margin:4px 0 16px}
+#dcal .cd{min-height:64px}#dcal .cd b{font-size:15px}.dk{font-size:12px;color:var(--mut);line-height:1;min-height:12px}#dcal .cd.pf .dk{color:var(--acc);font-weight:600}
+.md{display:flex;gap:3px}.md i{width:5px;height:5px;border-radius:50%;background:var(--ol);opacity:.5}.md i.on{background:var(--acc);opacity:1}
+#dcal .cd.sel{box-shadow:inset 0 0 0 2px var(--ink)!important}
+.lgd{width:12px!important;height:12px!important;border-radius:4px!important}.lgd.at{background:color-mix(in srgb,var(--acc) 10%,var(--card))}.lgd.pf{background:color-mix(in srgb,var(--acc) 22%,var(--card))}
 .dexrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:0 16px}
 #guidePage .notes p{margin:0 0 12px}
 .fbody .chips button{background:var(--card)!important}.fbody .card .chips button{background:var(--fill)!important}.fbody .chips button[aria-pressed=true]{background:var(--acc)!important}.fbody .card .chips button[aria-pressed=true]{background:var(--acc)!important}
@@ -981,6 +987,7 @@ function renderCoach(){const list=logs[day]||[],t=targets(profile),s=sum(list),h
  ${sampleFn?`<div class="ai" id="aiBox">${aiHtml()}</div>`:''}`;
  $('#reco').innerHTML=`<div class="rh"><h3>${rc.next} 추천</h3><span class="mut">약 ${r0(rc.mt.k)}kcal${rc.light?' · 가볍게':''}</span></div><div class="opts">${optHtml}</div>`;
  $('#mDiag').textContent=!list.length?'기록 전':bad.length?bad.map(l=>`${l.n} ${l.x}`).slice(0,2).join(' · '):'모두 좋아요';
+ try{renderDietCal()}catch(e){}
  $('#mReco').textContent=`${rc.next} · 약 ${r0(rc.mt.k)}kcal`;
  {const n=MEALS.map(m=>list.filter(e=>e.m===m).length);$('#mMeal').textContent=list.length?MEALS.map((m,i)=>n[i]?`${m} ${n[i]}`:'').filter(Boolean).join(' · '):'비어 있음'}
  $('#reco').onclick=e=>{const b=e.target.closest('[data-ro]');if(!b)return;const o=rc.opts[+b.dataset.ro];addRaw(day,o.map(([n,g])=>{const f=fd(n);return {n,g,m:rc.next,per:{k:f.k,C:f.C,P:f.P,F:f.F,Na:f.Na}}}));toast(`${rc.next} 기록`);renderToday();aiSoon()};
@@ -1112,7 +1119,7 @@ function openEx(n){const I=EXI[n],e=EXR.find(x=>x.n===n);if(!I||!e)return;
  $('#exSheet').hidden=false;document.body.style.overflow='hidden';$('#exX').focus()}
 function closeEx(){$('#exSheet').hidden=true;document.body.style.overflow=openPg()?'hidden':''}
 let pageFrom=null;const openPg=()=>document.querySelector('.fpage:not([hidden])');
-function openPage(id,from){if(id==='dexPage')renderDex();else if(['setPage','guidePage'].includes(id))renderWset();else renderToday();const fs=document.querySelector('#'+id+' .fsub');if(fs)fs.textContent=$('#dLbl').textContent;const pg=document.getElementById(id);pg.hidden=false;pg.scrollTop=0;document.body.style.overflow='hidden';pageFrom=from||null;pg.querySelector('.fx').focus()}
+function openPage(id,from){if(id==='dexPage')renderDex();else if(['setPage','guidePage'].includes(id))renderWset();else if(id==='dcalPage'){dcalM=pd(day);dcalM.setDate(1);renderDietCal()}else renderToday();const fs=document.querySelector('#'+id+' .fsub');if(fs)fs.textContent=$('#dLbl').textContent;const pg=document.getElementById(id);pg.hidden=false;pg.scrollTop=0;document.body.style.overflow='hidden';pageFrom=from||null;pg.querySelector('.fx').focus()}
 function closePage(){const pg=openPg();if(!pg)return;pg.hidden=true;document.body.style.overflow='';if(pageFrom)pageFrom.focus();renderWorkout();renderToday()}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-page]');if(o){openPage(o.dataset.page,o);return}if(e.target.closest('.fx'))closePage()});
 $('#exX').onclick=closeEx;$('#exSheet').onclick=e=>{if(e.target.id==='exSheet')closeEx()};addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#exSheet').hidden)closeEx();else if(openPg())closePage()});
@@ -1130,6 +1137,22 @@ function setThemeBtn(){const d=isDark();$('#thBtn').setAttribute('aria-pressed',
 try{const t=localStorage.getItem(THK);if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
 $('#thBtn').onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem(THK,t)}catch(e){}setThemeBtn()};
 setThemeBtn();
+
+/* diet calendar page */
+let dcalM=new Date();dcalM.setDate(1);
+function renderDietCal(){const {lg}=dayData(),y=dcalM.getFullYear(),m=dcalM.getMonth(),n=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7,today=ds(new Date()),tk=targets(profile).kcal;
+ let rec=0,hit=0,sumK=0,cells='<i></i>'.repeat(off);
+ for(let d=1;d<=n;d++){const s=ds(new Date(y,m,d)),list=lg[s]||[],k=sum(list).k,ml=['아침','점심','저녁'].map(x=>list.some(e=>e.m===x)),fu=s>today,ok=list.length&&Math.abs(k-tk)<=tk*.1;
+  if(list.length&&!fu){rec++;sumK+=k;if(ok)hit++}
+  cells+=`<button class="cd ${ok?'pf':list.length?'at':''} ${s===today?'td':''} ${s===day?'sel':''} ${fu?'fu':''}" data-dd="${s}" aria-label="${m+1}월 ${d}일 ${list.length?r0(k)+'kcal':'기록 없음'}"><b>${d}</b><small class="dk">${list.length?r0(k):''}</small><span class="md">${ml.map(x=>`<i class="${x?'on':''}"></i>`).join('')}</span></button>`}
+ $('#dcal').innerHTML=`<div class="row" style="justify-content:space-between"><div class="row"><button class="ghost cm" data-dm="-1" aria-label="이전 달">◀</button><b class="cml">${y}. ${m+1}</b><button class="ghost cm" data-dm="1" aria-label="다음 달">▶</button></div></div>
+ <div class="csum"><span><b>${rec}</b>일 기록</span><span>평균 <b>${rec?r0(sumK/rec).toLocaleString():0}</b> kcal</span><span>목표 ±10% <b>${hit}</b>일</span></div>
+ <div class="cgrid">${[...WD].map(c=>`<small>${c}</small>`).join('')}${cells}</div>
+ <div class="clg"><span><i class="lgd at"></i>기록한 날</span><span><i class="lgd pf"></i>목표 칼로리 ±10%</span><span>점 3개 = 아침·점심·저녁</span></div>`;
+ const tm=new Date();tm.setDate(1);$('#mCal').textContent=dcalM.getFullYear()===tm.getFullYear()&&dcalM.getMonth()===tm.getMonth()?`이번 달 ${rec}일 기록`:`${m+1}월 ${rec}일 기록`}
+$('#dcal').onclick=e=>{const c=e.target.closest('[data-dm]');if(c){dcalM.setMonth(dcalM.getMonth()+ +c.dataset.dm);renderDietCal();return}
+ const b=e.target.closest('[data-dd]');if(!b)return;day=b.dataset.dd;if(!logs[day])logs[day]=L('log-'+day)||[];closePage();scrollTo(0,0);
+ if(synced)rd('log-'+day).then(v=>{if(v!==undefined){logs[day]=v;SL('log-'+day,v);renderToday()}}).catch(()=>{})};
 
 /* ---------- routing ---------- */
 const VIEWS=['today','workout','plan','goal'];
