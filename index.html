@@ -160,13 +160,11 @@ main{padding:20px 0 60px}.view{display:none}.view.on{display:block}
 <div style="margin-top:12px"><span class="mut">운동 가능한 요일</span><div class="chips" id="wsDays" style="margin-top:6px"></div></div>
 <div style="margin-top:12px"><span class="mut">목표 몸매 (여러 개 선택)</span><div class="chips" id="wsBodies" style="margin-top:6px"></div></div>
 <div class="wset">
-<label>장소<select id="wsLoc"><option value="g">헬스장</option><option value="h">집 (맨몸·밴드)</option></select></label>
 <label>운동 경력<select id="wsLvl"><option value="b">초급 (1년 미만)</option><option value="i">중급 (1~3년)</option><option value="a">상급 (3년 이상)</option></select></label>
 
-<label>1회 운동 시간<select id="wsMin"><option value="45">45분</option><option value="60">60분</option><option value="75">75분</option><option value="90">90분</option></select></label>
 </div>
 <div id="wsHint"></div>
-<button class="ghost" id="wsNew" style="margin-top:12px">종목 다시 짜기</button></div>
+</div>
 <details class="card notes"><summary><h3>운동 가이드</h3></summary><div id="wsNotes" style="margin-top:8px"></div></details>
 </div>
 </section>
@@ -465,6 +463,10 @@ nav svg{stroke-width:1.9!important}
 .stk div:not(.lock) svg circle{fill:color-mix(in srgb,var(--acc) 16%,var(--card))!important;stroke:var(--acc)!important}
 #toast{background:color-mix(in srgb,#1c1c1e 92%,transparent)!important;color:#fff!important;border:0!important;box-shadow:0 8px 24px rgba(0,0,0,.25)!important;border-radius:14px!important}#toast button{color:#0a84ff!important;background:transparent!important}
 td button{background:var(--fill)!important;color:var(--cP)!important}
+.week button[aria-pressed=true].okd span,.week button[aria-pressed=true].miss span,.week button[aria-pressed=true].mk span{color:#fff!important}
+.parts{margin-top:14px;gap:8px!important}.parts button{min-height:44px!important;padding:0 16px!important;font-size:16px}
+.parts button.pl{box-shadow:inset 0 0 0 1.5px var(--acc)!important;color:var(--acc)!important}.parts button.pl[aria-pressed=true]{color:#fff!important}
+.pact{margin-top:14px}.pact button{flex:1}.pact button:disabled{opacity:.35}
 .hbtn,.hbtn[aria-pressed=true]{background:var(--card)!important}
 .chk .chips button,.pz select,.pz input{background:var(--card)!important}.chk .chips button[aria-pressed=true]{background:var(--acc)!important}
 .lights{gap:4px!important}.lt i{width:12px!important;height:12px!important}.lt.g i,.tdots i.g{background:var(--ol)!important}.lt b{font-size:15px!important;font-weight:500!important}
@@ -756,31 +758,22 @@ function dose(ex,comp,pur,lvl,loc){let[s,r,rest]=SCH[pur][comp?0:1];if(lvl==='b'
  if(ex.n==='풀업')r='가능한 만큼(1~2회 여유)';else if(loc==='h')r=comp?'10–15':'15–20';
  return {s,txt:`${s}세트 × ${r}${ex.n==='풀업'?'':'회'} · 휴식 ${rest}`};
 }
-function basePlan(date){
- const p=profile||SAMPLE,mi=mon(date),days=wset.days.slice().sort(),k=days.indexOf(mi);
- if(k<0)return {type:'REST',title:'휴식',sh:'휴식',items:[],mins:0};
- const type=splitFor(days.length,wset.lvl,p.pur)[k],dt=DT[type];
- if(type==='REC')return {type,title:'회복',sh:dt.sh,mins:50,items:[{n:'가볍게 걷기',sub:'숨이 차지 않는 속도',txt:'30분'},{n:'폼롤러',sub:'허벅지·종아리·등 위주',txt:'10분'},{n:'전신 스트레칭',sub:'부위당 30초씩',txt:'10분'}]};
- const R=rng(wset.seed*97+mi*13+1),pool=EXR.filter(e=>e.e==='b'||e.e===wset.loc),used=new Set(),items=[];
- const pick=(slot,isPat)=>{let c=pool.filter(e=>!used.has(e.n)&&(slot[0]==='@'?FN[slot.slice(1)].includes(e.n):isPat?e.p===slot:e.g===slot));if(!isPat){const a=c.filter(e=>!e.c);if(a.length)c=a}if(!c.length)return null;const e=c[Math.floor(R()*c.length)];used.add(e.n);return e};
- if(type==='CARDIO'){const ci=days.filter(d=>splitFor(days.length,wset.lvl,p.pur)[days.indexOf(d)]==='CARDIO').indexOf(mi),c=CARD[(ci+wset.seed)%3];
-  items.push({n:c.n,sub:'심박이 오르는 유산소 · 러닝·사이클·로잉 중 선택',txt:c.d});
-  for(const s of ['복근','복근']){const e=pick(s,false);if(e){const d=dose(e,0,p.pur,wset.lvl,wset.loc);items.push({n:e.n,sub:e.cue,txt:d.txt,sets:d.s})}}
-  return {type,title:`유산소 · ${c.n}`,sh:dt.sh,items,mins:c.m+10};
- }
- let mins_extra=0,N={45:4,60:5,75:6,90:7}[wset.min]||5;if(p.pur==='cut')N=Math.max(3,N-1);
- const add=[...new Set(BOD().flatMap(b=>FOCUS[b].add[type]||[]))].slice(0,3),slots=[...dt.s.slice(0,2).map(x=>[x,0]),...add.map(x=>[x,1]),...dt.s.slice(2).map(x=>[x,0])];
- for(const [s,f] of slots){if(items.length>=N)break;const isPat=s.length===2&&/^[a-z]+$/.test(s),e=pick(s,isPat);if(!e)continue;const d=dose(e,isPat||(s[0]==='@'&&e.c),p.pur,wset.lvl,wset.loc);items.push({n:e.n,sub:e.cue,txt:d.txt,sets:d.s,kg:!e.t&&wset.loc==='g',f})}
- if(HAS('slim')&&p.pur!=='cut'){items.push({n:'마무리 서킷',sub:'쉬지 않고 이어서',txt:'점핑잭·마운틴 클라이머·스쿼트 40초씩 × 3바퀴'});mins_extra=12}
- let mins=10+mins_extra+items.reduce((a,x)=>a+(x.sets||0)*2.5,0);
- if(p.pur==='cut'){items.push({n:'마무리 유산소',sub:'근력 운동 직후',txt:'존2 강도로 20분 (인클라인 걷기·사이클)'});mins+=20}
- return {type,title:dt.n,sh:dt.sh,items,mins:Math.round(mins/5)*5};
-}
-const wl=d=>wlogs[d]||(wlogs[d]=L('wo-'+d)||{d:{},kg:{}});
-/* adaptive plan: daily check → makeup / carry-over / deload / load hints */
+/* ---------- body-part logging (no exercise lists) ---------- */
+const PARTS=['가슴','등','어깨','하체','이두','삼두','복근','전신','유산소','스트레칭'];
+const TPARTS={FULL:['전신'],PUSH:['가슴','어깨','삼두'],PULL:['등','이두'],LEGS:['하체'],UPPER:['가슴','등','어깨'],LOWER:['하체'],CARDIO:['유산소'],REC:['스트레칭']};
+function basePlan(date){const p=profile||SAMPLE,mi=mon(date),days=wset.days.slice().sort(),k=days.indexOf(mi);
+ if(k<0)return {type:'REST',title:'휴식',sh:'휴식',items:[]};
+ const type=splitFor(days.length,wset.lvl,p.pur)[k],dt=DT[type],parts=(TPARTS[type]||['전신']).slice();
+ if(HAS('core')&&type!=='REC'&&!parts.includes('복근'))parts.push('복근');
+ return {type,title:parts.join('·'),sh:dt.sh,items:parts.map(n=>({n}))}}
+const wl=d=>{if(!wlogs[d]){const lg=L('wo-'+d)||{d:{},kg:{}};lg.d=lg.d||{};
+ for(const k of Object.keys(lg.d)){if(PARTS.includes(k))continue;const e=EXR.find(x=>x.n===k);if(e)lg.d[e.g]=1;else if(/유산소|인터벌|템포|서킷/.test(k))lg.d['유산소']=1;else if(/걷기|폼롤러|스트레칭/.test(k))lg.d['스트레칭']=1}
+ wlogs[d]=lg}return wlogs[d]};
 const addD=(s,k)=>{const d=pd(s);d.setDate(d.getDate()+k);return ds(d)};
-const woRaw=s=>wlogs[s]||L('wo-'+s)||null;
-function wStatus(s,bp){const lg=woRaw(s)||{d:{}};if(lg.st)return lg.st;const n=bp.items.filter(x=>(lg.d||{})[x.n]).length;if(bp.items.length&&n===bp.items.length)return 'done';if(n>0)return 'part';return s<ds(new Date())?'skip':'none'}
+const woRaw=s=>wl(s);
+const partsOf=lg=>PARTS.filter(p=>(lg.d||{})[p]);
+function wStatus(s,bp){const lg=woRaw(s);if(lg.st==='skip')return 'skip';const n=bp.items.filter(x=>lg.d[x.n]).length;
+ if(bp.items.length&&n===bp.items.length)return 'done';if(n>0||partsOf(lg).length)return 'part';return s<ds(new Date())?'skip':'none'}
 function workoutFor(date){
  const b=basePlan(date),days=wset.days.slice().sort();let res=Object.assign({},b,{items:b.items.slice(),notes:[]});if(!days.length)return res;
  const m0=addD(date,-mon(date));let allowed=Math.max(0,7-days.length-1),q=[],mk=null;
@@ -788,54 +781,36 @@ function workoutFor(date){
   if(bp.type!=='REST'&&bp.type!=='REC'){if(s<date&&wStatus(s,bp)==='skip')q.push(s)}
   else if(bp.type==='REST'&&q.length&&allowed>0){const src=q.shift();allowed--;if(s===date)mk=src}}
  if(mk){const sp=basePlan(mk),md=pd(mk);res=Object.assign({},sp,{items:sp.items.slice(),title:`보충 · ${sp.title}`,sh:'보충',makeup:mk,notes:[`${md.getMonth()+1}/${md.getDate()}(${WD[mon(mk)]}) ${sp.title} 운동을 못 해서 오늘로 옮겼어요`]})}
- if(res.items.some(x=>x.sets)){for(let k=1;k<=3;k++){const s=addD(date,-k),bp=basePlan(s);if(!bp.items.some(x=>x.sets))continue;
-   if(wStatus(s,bp)==='part'){const lg=woRaw(s)||{d:{}},left=bp.items.filter(x=>x.sets&&!(lg.d||{})[x.n]&&!res.items.some(y=>y.n===x.n)).slice(0,2);
-    if(left.length){const fin=res.items.findIndex(x=>!x.sets&&x.n.startsWith('마무리'));const add=left.map(x=>Object.assign({},x,{carry:1}));if(fin>=0)res.items.splice(fin,0,...add);else res.items.push(...add);
-     res.notes.push(`${pd(s).getMonth()+1}/${pd(s).getDate()}에 못 끝낸 ${left.map(x=>x.n).join('·')}를 이어서 해요`);res.mins=(res.mins||0)+left.reduce((a,x)=>a+x.sets*2.5,0)}}
-   break}}
- let hard=0;for(let k=1;k<=7;k++){const lg=woRaw(addD(date,-k));if(lg&&lg.rpe==='hard')hard++}
- if(hard>=2&&res.items.some(x=>x.sets>2)){res.items=res.items.map(x=>x.sets>2?Object.assign({},x,{sets:x.sets-1,txt:x.txt.replace(/^(\d+)세트/,(m,a)=>`${a-1}세트`)}):x);res.notes.push('최근 힘들었던 날이 많아서 세트를 하나씩 줄였어요')}
  return res}
-const RPN={easy:'쉬움',ok:'적당',hard:'힘듦'};
-function loadHint(n,date){for(let k=1;k<=21;k++){const lg=woRaw(addD(date,-k));if(lg&&lg.kg&&lg.kg[n]){const kg=+lg.kg[n];if(!(kg>0))return null;const r=lg.rpe,sug=r==='easy'?kg+2.5:kg;return {sug,txt:`지난 ${kg}kg${r?` · ${RPN[r]}`:''} → ${sug}kg${r==='easy'?' ↑':''}`}}}return null}
-function checkHtml(w,st,lg){if(wDate>ds(new Date())||!w.items.length)return '';
- const B=(k,t,cur,attr)=>`<button type="button" ${attr}="${k}" aria-pressed="${cur===k}">${t}</button>`;
- return `<div class="chk"><b>${wDate===ds(new Date())?'오늘':'이날'} 운동 어땠어요?</b><div class="chips">${[['done','다 했어요'],['part','일부만'],['skip','못 했어요']].map(([k,t])=>B(k,t,st,'data-st')).join('')}</div>
- ${st==='done'||st==='part'?`<div class="chips">${[['easy','쉬웠어요'],['ok','적당'],['hard','힘들었어요']].map(([k,t])=>B(k,t,lg.rpe,'data-rpe')).join('')}</div>`:''}</div>`}
-$('#woDay').addEventListener('click',e=>{const b=e.target.closest('[data-st],[data-rpe]');if(!b)return;const w=workoutFor(wDate),lg=wl(wDate);
- if(b.dataset.st){const k=b.dataset.st;if(k==='done')w.items.forEach(x=>lg.d[x.n]=1);lg.st=k;if(k==='skip')delete lg.rpe;
-  toast(k==='skip'?'괜찮아요! 이번 주 쉬는 날에 보충 운동을 넣었어요':k==='part'?'남은 종목은 다음 운동에 이어서 넣었어요':'잘했어요! 난이도도 골라 주세요')}
- else{lg.rpe=b.dataset.rpe;toast(lg.rpe==='easy'?'다음엔 무게를 2.5kg 올려 볼게요':lg.rpe==='hard'?'다음엔 무게 유지 · 힘든 날이 이어지면 세트를 줄여요':'좋아요, 지금 강도 유지')}
- save('wo-'+wDate,lg);renderWorkout();renderToday()});
-
-
-async function loadWo(d){wl(d);if(synced){try{const v=await rd('wo-'+d);if(v!==undefined){wlogs[d]=v;SL('wo-'+d,v);if(location.hash==='#workout')renderWorkout()}}catch(e){}}}
+async function loadWo(d){wl(d);if(synced){try{const v=await rd('wo-'+d);if(v!==undefined){delete wlogs[d];SL('wo-'+d,v);wl(d);if(location.hash==='#workout')renderWorkout()}}catch(e){}}}
 function renderWorkout(){
- const p=profile||SAMPLE,ws=pd(wDate);ws.setDate(ws.getDate()-mon(wDate));const today=ds(new Date()),cells=[];
- for(let i=0;i<7;i++){const d=new Date(ws);d.setDate(ws.getDate()+i);const s=ds(d),w=workoutFor(s),lg=wl(s),done=w.items.filter(x=>lg.d[x.n]).length,stt=w.items.length&&s<=today?wStatus(s,w):'';cells.push({s,d,w,done,stt})}
+ const ws=pd(wDate);ws.setDate(ws.getDate()-mon(wDate));const today=ds(new Date()),cells=[];
+ for(let i=0;i<7;i++){const d=new Date(ws);d.setDate(ws.getDate()+i);const s=ds(d),w=workoutFor(s),lg=wl(s),done=w.items.filter(x=>lg.d[x.n]).length,stt=s<=today?(w.items.length?wStatus(s,w):partsOf(lg).length?'done':''):'';cells.push({s,d,w,done,stt,lg})}
  const a=cells[0].d,b=cells[6].d;$('#wkLbl').textContent=`${a.getMonth()+1}/${a.getDate()} – ${b.getMonth()+1}/${b.getDate()}`;
- {const tr=cells.filter(c=>c.w.items.length&&c.w.type!=='REC');$('#wkCnt').textContent=tr.length?`${tr.filter(c=>c.done===c.w.items.length).length}/${tr.length}`:''}
- $('#week').innerHTML=cells.map((c,i)=>`<button class="${c.w.type==='REST'?'rest':''} ${c.s===today?'today':''} ${c.stt==='skip'?'miss':c.stt==='done'?'okd':''} ${c.w.makeup?'mk':''}" data-wd="${c.s}" aria-pressed="${c.s===wDate}"><small>${WD[i]}</small><b>${c.d.getDate()}</b><span>${c.w.sh}</span>${c.w.items.length?`<div class="dots"><i style="width:${c.done/c.w.items.length*100}%"></i></div>`:''}</button>`).join('');
- const w=workoutFor(wDate),lg=wl(wDate),d=pd(wDate),dn=w.items.filter(x=>lg.d[x.n]).length;
- let h=`<div class="row" style="justify-content:space-between"><div><h2>${d.getMonth()+1}월 ${d.getDate()}일 (${WD[mon(wDate)]}) · ${esc(w.title)}</h2>`;
- if(w.type==='REST'){h+=`</div></div><p style="margin:12px 0 0">${['cut','keep'].includes(p.pur)?'가볍게 걷기 30분':'푹 쉬기 · 수면 7시간+'}</p>`;$('#woDay').innerHTML=h;return}
- const st=wStatus(wDate,w);
- h+=`<div class="mut">예상 ${Math.round(w.mins/5)*5}분 · ${dn}/${w.items.length} 완료${w.type!=='CARDIO'&&w.type!=='REC'?' · 웜업 먼저':''}</div></div></div>${(w.notes||[]).map(n=>`<div class="adj">${esc(n)}</div>`).join('')}${checkHtml(w,st,lg)}<div style="margin-top:8px">`;
- h+=w.items.map((x,i)=>`<div class="wi ${lg.d[x.n]?'done':''}"><input type="checkbox" data-ck="${i}" ${lg.d[x.n]?'checked':''} aria-label="${esc(x.n)} 완료"><div><div class="nm">${EXI[x.n]?`<button class="exn" data-ex="${esc(x.n)}">${esc(x.n)}<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>`:esc(x.n)}${x.f?' <span class="tag">집중</span>':''}${x.carry?' <span class="tag cy">이월</span>':''}</div><div class="dose">${esc(x.txt)}</div><small>${esc(x.sub)}</small>${x.kg&&loadHint(x.n,wDate)?`<small class="hint">${esc(loadHint(x.n,wDate).txt)}</small>`:''}</div>${x.kg?`<input type="number" inputmode="decimal" step="0.5" placeholder="${x.kg&&loadHint(x.n,wDate)?loadHint(x.n,wDate).sug:'kg'}" data-kg="${i}" value="${esc(lg.kg[x.n]||'')}" aria-label="${esc(x.n)} 중량">`:'<span></span>'}</div>`).join('')+'</div>';
+ {const tr=cells.filter(c=>c.w.items.length&&c.w.type!=='REC');$('#wkCnt').textContent=tr.length?`${tr.filter(c=>c.stt==='done').length}/${tr.length}`:''}
+ $('#week').innerHTML=cells.map((c,i)=>{const rec=partsOf(c.lg);return `<button class="${c.w.type==='REST'&&!rec.length?'rest':''} ${c.s===today?'today':''} ${c.stt==='skip'?'miss':c.stt==='done'?'okd':''} ${c.w.makeup?'mk':''}" data-wd="${c.s}" aria-pressed="${c.s===wDate}"><small>${WD[i]}</small><b>${c.d.getDate()}</b><span>${esc(rec.length&&c.w.type==='REST'?rec[0]:c.w.sh)}</span>${c.w.items.length?`<div class="dots"><i style="width:${c.done/c.w.items.length*100}%"></i></div>`:''}</button>`}).join('');
+ const w=workoutFor(wDate),lg=wl(wDate),d=pd(wDate),plan=w.items.map(x=>x.n),rec=partsOf(lg),dn=plan.filter(p=>lg.d[p]).length,past=wDate<=today;
+ let h=`<h2>${d.getMonth()+1}월 ${d.getDate()}일 (${WD[mon(wDate)]})</h2><div class="mut" style="margin-top:2px">${plan.length?`계획 · ${esc(w.title)}`:'쉬는 날'}${rec.length?` · 기록 ${esc(rec.join('·'))}`:''}</div>`;
+ h+=(w.notes||[]).map(n=>`<div class="adj">${esc(n)}</div>`).join('');
+ h+=`<div class="chips parts">${PARTS.map(p=>`<button type="button" data-pt="${p}" class="${plan.includes(p)?'pl':''}" aria-pressed="${!!lg.d[p]}">${p}</button>`).join('')}</div>`;
+ if(past&&plan.length)h+=`<div class="row pact"><button type="button" data-st="plan"${dn===plan.length?' disabled':''}>계획대로 했어요</button><button type="button" class="ghost" data-st="skip">${lg.st==='skip'?'못 했어요 ✓':'못 했어요'}</button></div>`;
+ else if(!plan.length)h+=`<div class="mut" style="margin-top:10px">${['cut','keep'].includes((profile||SAMPLE).pur)?'가볍게 걷기 30분 · 운동했다면 부위를 눌러 기록':'푹 쉬기 · 운동했다면 부위를 눌러 기록'}</div>`;
  $('#woDay').innerHTML=h;
- const allW=w.items.length>0&&dn===w.items.length;if(prevW[wDate]===false&&allW){confetti();toast('운동 완료! 스탬프 +1')}prevW[wDate]=allW;
+ const allW=plan.length>0&&dn===plan.length;if(prevW[wDate]===false&&allW){confetti();toast('운동 완료! 스탬프 +1')}prevW[wDate]=allW;
 }
 $('#week').onclick=e=>{const b=e.target.closest('[data-wd]');if(!b)return;wDate=b.dataset.wd;loadWo(wDate);renderWorkout()};
 const wkMove=n=>{const d=pd(wDate);d.setDate(d.getDate()+n*7);wDate=ds(d);loadWo(wDate);renderWorkout()};
 $('#wkPrev').onclick=()=>wkMove(-1);$('#wkNext').onclick=()=>wkMove(1);
-$('#woDay').addEventListener('change',e=>{const w=workoutFor(wDate),lg=wl(wDate),t=e.target;
- if(t.dataset.ck){const n=w.items[+t.dataset.ck].n;if(t.checked)lg.d[n]=1;else delete lg.d[n];delete lg.st}
- else if(t.dataset.kg){const n=w.items[+t.dataset.kg].n;if(t.value)lg.kg[n]=t.value;else delete lg.kg[n]}else return;
- save('wo-'+wDate,lg);renderWorkout();if(wDate===day)renderToday()});
+$('#woDay').addEventListener('click',e=>{const b=e.target.closest('[data-pt],[data-st]');if(!b)return;const w=workoutFor(wDate),lg=wl(wDate);
+ if(b.dataset.pt){const p=b.dataset.pt;if(lg.d[p])delete lg.d[p];else lg.d[p]=1;delete lg.st}
+ else if(b.dataset.st==='plan'){w.items.forEach(x=>lg.d[x.n]=1);delete lg.st}
+ else{lg.st='skip';toast('괜찮아요! 이번 주 쉬는 날에 보충 운동을 넣었어요')}
+ save('wo-'+wDate,lg);renderWorkout();renderToday()});
+
 function renderWset(){const p=profile||SAMPLE,n=wset.days.length;
  $('#wsPur').innerHTML=`운동 목적: <b>${PURN[p.pur]}</b> · <a href="#goal">목표 설정에서 바꾸기</a>`;
  $('#wsDays').innerHTML=[...WD].map((c,i)=>`<button type="button" data-dy="${i}" aria-pressed="${wset.days.includes(i)}">${c}</button>`).join('');
- $('#wsLoc').value=wset.loc;$('#wsBodies').innerHTML=Object.entries(FOCUS).map(([k,f])=>`<button type="button" data-bd="${k}" aria-pressed="${HAS(k)}">${f.n}</button>`).join('');$('#wsLvl').value=wset.lvl;$('#wsMin').value=wset.min;
+ $('#wsBodies').innerHTML=Object.entries(FOCUS).map(([k,f])=>`<button type="button" data-bd="${k}" aria-pressed="${HAS(k)}">${f.n}</button>`).join('');$('#wsLvl').value=wset.lvl;
  const sg=n===0?0:n<=2?1:n<=4?2:3,AN=['거의 안 움직임','가벼운 운동 주 1~3회','보통 운동 주 3~5회','고강도 운동 주 6~7회'];
  $('#wsHint').innerHTML=(n===7?'<div class="warn">7일 모두 고르면 마지막 날은 회복일로 바꿔 둬요. 주 1일 이상은 쉬어 주세요.</div>':'')+(profile&&profile.act!==sg?`<div class="mut" style="margin-top:10px">주 ${n}회 운동이면 활동량은 "${AN[sg]}"가 맞아요. <button class="ghost" id="wsAct" style="min-height:36px">활동량 맞추기</button></div>`:'');
  const days=wset.days.slice().sort(),sp=splitFor(n,wset.lvl,p.pur);
@@ -851,8 +826,7 @@ $('#wsBodies').onclick=e=>{const b=e.target.closest('[data-bd]');if(!b)return;co
  if(k==='bal')cur=[];else cur=cur.includes(k)?cur.filter(x=>x!==k):cur.concat(k);
  wset.bodies=cur.length?cur:['bal'];wset.body=wset.bodies[0];save('wset',wset);renderWset();renderWorkout()};
 $('#wsDays').onclick=e=>{const b=e.target.closest('[data-dy]');if(!b)return;const i=+b.dataset.dy;wset.days=wset.days.includes(i)?wset.days.filter(x=>x!==i):wset.days.concat(i);save('wset',wset);renderWset();renderWorkout()};
-for(const [id,k] of [['#wsLoc','loc'],['#wsLvl','lvl'],['#wsMin','min']])$(id).onchange=()=>{wset[k]=k==='min'?+$(id).value:$(id).value;save('wset',wset);renderWset();renderWorkout()};
-$('#wsNew').onclick=()=>{wset.seed=(wset.seed%997)+1;save('wset',wset);renderWorkout();toast('종목을 새로 짰어요. 기록한 체크·중량은 종목 이름별로 남아 있어요')};
+for(const [id,k] of [['#wsLvl','lvl']])$(id).onchange=()=>{wset[k]=$(id).value;save('wset',wset);renderWset();renderWorkout()};
 $('#wsHint').onclick=e=>{if(e.target.id!=='wsAct'||!profile)return;const n=wset.days.length;profile.act=n===0?0:n<=2?1:n<=4?2:3;save('profile',profile);fillGoal();renderWset();toast('활동량을 맞췄어요. 목표 칼로리가 다시 계산돼요')};
 function renderWorkoutAll(){renderWset();renderWorkout();renderDex()}
 
@@ -879,7 +853,7 @@ function missions(d){const w=workoutFor(d),lg=wl(d),list=logs[d]||L('log-'+d)||[
  return {w,dn,woP,meals,ms:[{t:'세 끼 기록',p:Math.min(1,meals/3),go:'food',v:`${meals}/3`},{t:`단백질 ${r0(t.P)}g`,p:Math.min(1,s.P/(t.P*.9)),go:'food',v:`${r0(s.P)}g`},{t:w.type==='REST'?'푹 쉬기':`${w.sh} 운동`,p:woP,go:'workout',v:w.type==='REST'?'휴식일':`${dn}/${w.items.length}`}]}}
 const prevQ={},prevW={};
 function confetti(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
- const C=['#ff9583','#f5c65a','#86d3ae','#96c3f0','#c9b8fb','#ffb3c7'];for(let i=0;i<46;i++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:${Math.random()*100}vw;background:${C[i%6]};width:${6+Math.random()*8}px;height:${8+Math.random()*10}px;border-radius:${Math.random()<.4?'50%':'3px'}`;document.body.appendChild(e);
+ const C=['#007aff','#5ac8fa','#0a84ff','#c7c7cc','#8e8e93','#34c759'];for(let i=0;i<46;i++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:${Math.random()*100}vw;background:${C[i%6]};width:${6+Math.random()*8}px;height:${8+Math.random()*10}px;border-radius:${Math.random()<.4?'50%':'3px'}`;document.body.appendChild(e);
   const a=e.animate([{transform:'translate(0,-20px) rotate(0)',opacity:1},{transform:`translate(${(Math.random()-.5)*160}px,${70+Math.random()*30}vh) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:1600+Math.random()*1200,easing:'cubic-bezier(.2,.6,.4,1)'});a.onfinish=()=>e.remove()}}
 function renderTodayWo(){
  const st=stats(),today=ds(new Date()),q=missions(today),qt=q,nOk=qt.ms.filter(m=>m.p>=1).length;
