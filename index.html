@@ -4,11 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>식단·운동 관리</title>
-<meta name="claude:search" content="식단·운동 관리 앱(헤더 제목 '아이돌 데뷔 하루 전'). 운동 도감에 종목별 자세 그림과 효과, 야간모드 버튼. 파스텔 톤 만화 일러스트 스타일(굵은 외곽선, 끼니별 색 카드, 하단 아이콘 탭). 운동 목적과 가능한 요일·장소·경력에 맞춰 요일별 부위, 종목, 세트·횟수·휴식을 짠 주간 운동 일정을 만들고 체크·중량을 기록한다. 음식을 검색해 그램 단위로 기록하면 칼로리와 탄수화물·단백질·지방·나트륨 중량을 하루 단위로 합산하고, 키·체중·목표 체중·운동 목적으로 목표 칼로리와 매크로를 계산해 7일 맞춤 식단을 만들어 준다. 진한 녹색 헤더와 칼로리 링, 매크로 막대가 있는 칼로리 계산기·식단 플래너 형태.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<meta name="claude:search" content="식단·운동 관리 앱(헤더 제목 '아이돌 데뷔 하루 전'). 운동 도감에 종목별 자세 그림과 효과, 야간모드 버튼. 아이폰 기본 앱처럼 깔끔한 회색 배경·흰 카드·파란 강조색 하나의 미니멀 디자인, 하단 탭 바. 운동 목적과 가능한 요일·장소·경력에 맞춰 요일별 부위, 종목, 세트·횟수·휴식을 짠 주간 운동 일정을 만들고 체크·중량을 기록한다. 음식을 검색해 그램 단위로 기록하면 칼로리와 탄수화물·단백질·지방·나트륨 중량을 하루 단위로 합산하고, 키·체중·목표 체중·운동 목적으로 목표 칼로리와 매크로를 계산해 7일 맞춤 식단을 만들어 준다. 진한 녹색 헤더와 칼로리 링, 매크로 막대가 있는 칼로리 계산기·식단 플래너 형태.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff9f0,#1d1b29);--ink:light-dark(#2d2a3a,#f4efe6);--mut:light-dark(#857f92,#aaa4ba);--card:light-dark(#fff,#282537);--line:light-dark(#efe7da,#38344c);--ol:light-dark(#2d2a3a,#8a83ad);--sh:light-dark(#2d2a3a,#0d0c15);--g:light-dark(#e7defd,#36305a);--acc:light-dark(#ff8f7e,#ff9d8e);--cC:light-dark(#f5c65a,#e8bb55);--cP:light-dark(#ff9583,#f2907f);--cF:light-dark(#86d3ae,#7cc8a3);--cN:light-dark(#96c3f0,#88b2dd);--butter:light-dark(#fff1bd,#45402d);--mint:light-dark(#d4f3e3,#2b4639);--lav:light-dark(#e9e1fe,#3a3460);--peach:light-dark(#ffe1d5,#4a332f);--sky:light-dark(#daecfd,#2b3b50)}
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--ink:light-dark(#000,#fff);--mut:light-dark(#8a8a8e,#8d8d93);--card:light-dark(#fff,#1c1c1e);--line:light-dark(#e5e5ea,#38383a);--ol:light-dark(#c7c7cc,#48484a);--sh:transparent;--g:var(--bg);--acc:light-dark(#007aff,#0a84ff);--cC:light-dark(#ff9500,#ff9f0a);--cP:light-dark(#ff3b30,#ff453a);--cF:light-dark(#34c759,#30d158);--cN:light-dark(#8e8e93,#8e8e93);--fill:light-dark(#f2f2f7,#2c2c2e);--butter:var(--fill);--mint:var(--fill);--lav:var(--fill);--peach:var(--fill);--sky:var(--fill)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
@@ -389,6 +387,92 @@ a{color:inherit}
 .stk div{display:grid;justify-items:center;gap:4px;font-size:13px;text-align:center}.stk svg{width:60px;height:60px}
 .stk .lock{opacity:.35;filter:grayscale(1)}
 .cf{position:fixed;top:0;z-index:20;pointer-events:none}
+/* ===== iOS-style clean theme (overrides everything above) ===== */
+*{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif!important;letter-spacing:-.01em}
+body{background:var(--bg);-webkit-font-smoothing:antialiased}
+h1,h2,h3,.big,.tgt b,#dLbl,#wkLbl,.week b,nav span,.cml{font-weight:600!important}
+h2{font-size:22px}h3{font-size:17px}
+.card{border:0!important;box-shadow:none!important;border-radius:16px!important;background:var(--card)}
+button{border:0!important;box-shadow:none!important;border-radius:12px;background:var(--acc);color:#fff;font-weight:600!important;transition:opacity .15s}
+button:active,.hbtn:active,.applink:active{transform:none!important;opacity:.6;box-shadow:none!important}
+button.ghost{background:var(--fill)!important;color:var(--acc)!important}
+input,select,textarea{border:0!important;background:var(--fill)!important;border-radius:10px!important;color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* header */
+header{background:var(--bg)!important;border-bottom:0!important;color:var(--ink)}
+.hd{padding-top:14px!important;align-items:flex-end!important}
+header h1{font-size:clamp(30px,8vw,40px)!important;font-weight:700!important;letter-spacing:-.03em!important;line-height:1.1!important}
+.say{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:6px 0 0!important;color:var(--mut);font-size:15px!important;max-width:none!important}.say::after{display:none}
+.hbtn{border:0!important;box-shadow:none!important;background:var(--fill)!important;color:var(--acc)!important;border-radius:999px!important;min-height:34px!important;font-size:14px!important;font-weight:600}
+.hbtn[aria-pressed=true]{background:var(--fill)!important}
+.ill{width:min(24vw,96px)!important;opacity:.9}.ill g{stroke:var(--ink);stroke-width:2.6}
+#sync{color:var(--mut)!important;font-size:13px!important}
+/* nav */
+nav{padding:6px 16px 12px!important;gap:4px!important}
+nav button{background:transparent!important;color:var(--mut)!important;border-radius:10px!important;font-weight:500!important}
+nav button[aria-current=true]{background:transparent!important;color:var(--acc)!important;border:0!important}
+nav svg{stroke-width:1.9!important}
+@media(min-width:761px){nav{justify-content:flex-start!important;background:var(--fill);border-radius:10px;padding:3px!important;margin:4px 16px 12px;width:max-content}nav button{min-height:34px!important;padding:0 14px!important}nav button[aria-current=true]{background:var(--card)!important;color:var(--ink)!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important}nav svg{display:none}}
+@media(max-width:760px){nav{background:color-mix(in srgb,var(--card) 82%,transparent)!important;backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line)!important}nav button{min-height:50px!important}nav button[aria-current=true]{background:transparent!important}nav span{font-size:12px!important;font-weight:500!important}}
+/* banners, lists */
+#sample{background:var(--card)!important;border:0!important;color:var(--mut)}#sample a{color:var(--acc)!important;font-weight:600}
+.it,.wi,.kv{border-color:var(--line)!important}.meal .it{border-color:var(--line)!important}
+.m0,.m1,.m2,.m3,.hero,.tsum{background:var(--card)!important}
+.meal h3 svg{stroke:var(--mut)}
+/* chips & segmented */
+.chips button{background:var(--fill)!important;color:var(--ink)!important;font-weight:500!important;border-radius:999px!important}
+.chips button[aria-pressed=true]{background:var(--acc)!important;color:#fff!important}
+/* data viz: one accent */
+.track,.split,.prog,.mp,.dots,.ind i{border:0!important;background:var(--fill)!important}
+.bars .fill,.mp i,.dots i,.prog div{background:var(--acc)!important}
+.split div:nth-child(1),.legend span:nth-child(1) i{background:var(--acc)!important;opacity:1}
+.split div:nth-child(2),.legend span:nth-child(2) i{background:var(--acc)!important;opacity:.55}
+.split div:nth-child(3),.legend span:nth-child(3) i{background:var(--acc)!important;opacity:.25}
+.legend i{border:0!important}
+.ring svg circle:first-child{stroke:var(--fill)!important}
+.ind i.f::after,.ind i.w::after,.clg i.f,.clg i.w{background:var(--acc)!important}.ind i.w::after,.clg i.w{opacity:.5}
+/* quest & home */
+.mi{background:var(--fill)!important;color:var(--ink)!important;border:0!important}
+.mi .ck{border:1.5px solid var(--ol)!important;background:transparent!important}.mi.ok .ck{background:var(--acc)!important;border-color:var(--acc)!important}.mi.ok .ck path{stroke:#fff}
+.stamps i{border:1.5px dashed var(--ol)!important}.stamps i.on{border:0!important;background:color-mix(in srgb,var(--acc) 14%,transparent)!important}.stamps i.today{outline:2px solid var(--acc)!important}
+.ts{background:var(--fill)!important;color:var(--ink)!important;border:0!important}
+.tdots i,.lt i{border:0!important;box-shadow:none!important}
+.lt.r i{animation:none!important}
+.cau li{border:0!important;background:var(--fill)!important}.cau li::before{border:0!important}
+.opt,.pz,.ar,#pick{border:0!important;background:var(--fill)!important}
+.pill,.tag{border:0!important;background:var(--fill)!important;color:var(--mut)!important;font-weight:500}
+.csum span{border:0!important;background:var(--fill)!important}
+/* calendar */
+.cd{border:0!important;background:var(--fill)!important;box-shadow:none!important}
+.cd.at{background:color-mix(in srgb,var(--acc) 10%,var(--card))!important}.cd.pf{background:color-mix(in srgb,var(--acc) 22%,var(--card))!important}
+.cd.td{outline:2px solid var(--acc)!important}
+/* workout */
+.week button{border:0!important;box-shadow:none!important;background:var(--fill)!important;color:var(--ink)!important}
+.week button[aria-pressed=true]{background:var(--acc)!important;color:#fff!important}.week button[aria-pressed=true] span,.week button[aria-pressed=true] small{color:#fff!important}
+.week button.today{outline:2px solid var(--acc);outline-offset:1px}.week button.okd span{color:var(--cF)!important}.week button.miss{border:0!important}.week button.miss span{color:var(--cP)!important}.week button.mk span{color:var(--acc)!important}
+.adj{border:0!important;background:color-mix(in srgb,var(--acc) 10%,var(--card))!important}
+.chk{border:0!important;background:var(--fill)}
+.chk .chips button[aria-pressed=true]{background:var(--acc)!important;color:#fff!important}
+.wi input[type=checkbox]{accent-color:var(--acc)!important}
+.warn{border:0!important;background:color-mix(in srgb,var(--cP) 12%,var(--card))!important;color:var(--ink)!important}
+/* figures & sheets */
+.fig polyline{stroke:var(--ink)!important;stroke-width:4.5!important}.fig .hd{fill:var(--card)!important;stroke:var(--ink)!important;stroke-width:2.5}.fig .wt{fill:var(--acc)!important;stroke:none!important}.fig .gd,.fig .eq{stroke:var(--mut)!important}.fig .eq rect{fill:var(--fill)!important}
+.figw,.dx .fig{border:0!important;background:var(--fill)!important}
+.dx{background:var(--card)!important;border:0!important}
+.mus span{border:0!important;background:var(--fill)!important}
+.sh{border-radius:20px 20px 16px 16px!important}.shx{background:var(--fill)!important;color:var(--mut)!important}
+.stk svg circle{fill:var(--fill)!important;stroke:var(--ol)!important;stroke-width:2!important}.stk svg g{stroke:var(--ink)!important}
+.stk div:not(.lock) svg circle{fill:color-mix(in srgb,var(--acc) 16%,var(--card))!important;stroke:var(--acc)!important}
+#toast{background:color-mix(in srgb,#1c1c1e 92%,transparent)!important;color:#fff!important;border:0!important;box-shadow:0 8px 24px rgba(0,0,0,.25)!important;border-radius:14px!important}#toast button{color:#0a84ff!important;background:transparent!important}
+td button{background:var(--fill)!important;color:var(--cP)!important}
+.hbtn,.hbtn[aria-pressed=true]{background:var(--card)!important}
+.chk .chips button,.pz select,.pz input{background:var(--card)!important}.chk .chips button[aria-pressed=true]{background:var(--acc)!important}
+.lights{gap:4px!important}.lt i{width:12px!important;height:12px!important}.lt.g i,.tdots i.g{background:var(--ol)!important}.lt b{font-size:15px!important;font-weight:500!important}
+.lt.y span{color:var(--cC)!important;font-weight:600}.lt.r span{color:var(--cP)!important;font-weight:600}
+.cau li.g::before{background:var(--ol)!important}.cau li{padding-left:28px!important}
+.dayNav button,.cm{background:transparent!important}
+#res button{border:0!important;background:var(--fill)!important;color:var(--ink)!important;box-shadow:none!important}#res button.auto{color:var(--acc)!important;background:var(--fill)!important}
+.applink{border:0!important;box-shadow:none!important}
 </style>
 <script>
 {
