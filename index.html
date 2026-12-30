@@ -70,7 +70,7 @@ main{padding:20px 0 60px}.view{display:none}.view.on{display:block}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
 </style>
 <main class="wrap">
-<div id="sample">예시 프로필 · <a href="#goal">내 정보 입력 →</a></div>
+<div id="sample">예시 프로필 · <a href="#goal" data-page="infoPage">내 정보 입력 →</a></div>
 
 <section class="view" id="v-today">
 <div id="todayWo"></div>
@@ -160,30 +160,7 @@ main{padding:20px 0 60px}.view{display:none}.view.on{display:block}
 </section>
 
 <section class="view" id="v-goal">
-<div class="card" id="stk" style="margin-bottom:16px"></div>
-<div class="card"><h2>내 정보</h2>
-<div class="gform">
-<label>성별<select id="gSex"><option value="m">남성</option><option value="f">여성</option></select></label>
-<label>나이<input id="gAge" type="number" min="14" max="90"></label>
-<label>키 (cm)<input id="gH" type="number" min="120" max="220" inputmode="decimal"></label>
-<label>현재 체중 (kg)<input id="gW" type="number" min="30" max="250" step="0.1" inputmode="decimal"></label>
-<label>목표 체중 (kg)<input id="gGW" type="number" min="30" max="250" step="0.1" inputmode="decimal"></label>
-<label>활동량<select id="gAct"><option value="0">거의 안 움직임 (사무직)</option><option value="1">가벼운 운동 주 1~3회</option><option value="2">보통 운동 주 3~5회</option><option value="3">고강도 운동 주 6~7회</option><option value="4">매우 높음 (2회/일·육체노동)</option></select></label>
-<label>운동 목적<select id="gPur"><option value="cut">체지방 감량</option><option value="bulk">근육 증가 (벌크업)</option><option value="recomp">린매스업 (체지방↓ 근육↑)</option><option value="endure">지구력 (러닝·사이클)</option><option value="keep">체중 유지·건강</option></select></label>
-<label>변화 속도<select id="gPace"><option value="slow">천천히</option><option value="normal">보통</option><option value="fast">빠르게</option></select></label>
-</div></div>
-<div class="gres">
-<div class="card"><h3>하루 목표</h3><div id="gOut" style="margin-top:8px"></div><div id="gWarn"></div></div>
-<div class="card"><h3>체중 기록</h3>
-<div class="row" style="margin-top:10px"><input id="wV" type="number" step="0.1" placeholder="체중 kg" style="flex:1 1 120px" inputmode="decimal"><input id="wD" type="date" style="flex:1 1 150px"><button id="wAdd">기록</button></div>
-<div id="wProg"></div><div id="wList"></div></div>
-</div>
-<div class="card" style="margin-top:16px"><h3>기록 옮기기</h3>
-<div class="mut" id="syWhere" style="margin-top:4px"></div>
-<div class="row"><button id="syExp">코드 복사</button><button class="ghost" id="syImp">붙여넣고 합치기</button></div>
-<textarea id="syBox" rows="3" placeholder="코드 붙여넣기" style="width:100%;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink);font:13px/1.4 monospace;resize:vertical"></textarea>
-<div class="mut" id="syMsg"></div>
-</div>
+<div class="dexrow gmenu"><button class="card dexbtn" data-page="tgtPage" type="button"><span>하루 목표</span><small id="gmTgt"></small><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="card dexbtn" data-page="infoPage" type="button"><span>내 정보</span><small id="gmInfo"></small><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="card dexbtn" data-page="wtPage" type="button"><span>체중 기록</span><small id="gmWt"></small><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="card dexbtn" data-page="stkPage" type="button"><span>스티커</span><small id="gmStk"></small><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="card dexbtn" data-page="syncPage" type="button"><span>기록 옮기기</span><small id="gmSync"></small><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
 </section>
 
 
@@ -193,6 +170,26 @@ main{padding:20px 0 60px}.view{display:none}.view.on{display:block}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:none;gap:10px;align-items:center;z-index:9;max-width:calc(100% - 32px)}
 #toast button{min-height:38px;background:transparent;color:var(--bg);text-decoration:underline}
 </style>
+<div id="tgtPage" class="fpage" hidden role="dialog" aria-modal="true" aria-labelledby="tgtPageT"><div class="fhead"><h2 id="tgtPageT">하루 목표</h2><button class="ghost fx" type="button">닫기</button></div><div class="fbody"><div class="card"><div id="gOut" ></div><div id="gWarn"></div></div></div></div>
+<div id="infoPage" class="fpage" hidden role="dialog" aria-modal="true" aria-labelledby="infoPageT"><div class="fhead"><h2 id="infoPageT">내 정보</h2><button class="ghost fx" type="button">닫기</button></div><div class="fbody"><div class="card"><div class="gform">
+<label>성별<select id="gSex"><option value="m">남성</option><option value="f">여성</option></select></label>
+<label>나이<input id="gAge" type="number" min="14" max="90"></label>
+<label>키 (cm)<input id="gH" type="number" min="120" max="220" inputmode="decimal"></label>
+<label>현재 체중 (kg)<input id="gW" type="number" min="30" max="250" step="0.1" inputmode="decimal"></label>
+<label>목표 체중 (kg)<input id="gGW" type="number" min="30" max="250" step="0.1" inputmode="decimal"></label>
+<label>활동량<select id="gAct"><option value="0">거의 안 움직임 (사무직)</option><option value="1">가벼운 운동 주 1~3회</option><option value="2">보통 운동 주 3~5회</option><option value="3">고강도 운동 주 6~7회</option><option value="4">매우 높음 (2회/일·육체노동)</option></select></label>
+<label>운동 목적<select id="gPur"><option value="cut">체지방 감량</option><option value="bulk">근육 증가 (벌크업)</option><option value="recomp">린매스업 (체지방↓ 근육↑)</option><option value="endure">지구력 (러닝·사이클)</option><option value="keep">체중 유지·건강</option></select></label>
+<label>변화 속도<select id="gPace"><option value="slow">천천히</option><option value="normal">보통</option><option value="fast">빠르게</option></select></label>
+</div></div></div></div>
+<div id="wtPage" class="fpage" hidden role="dialog" aria-modal="true" aria-labelledby="wtPageT"><div class="fhead"><h2 id="wtPageT">체중 기록</h2><button class="ghost fx" type="button">닫기</button></div><div class="fbody"><div class="card"><div class="row" ><input id="wV" type="number" step="0.1" placeholder="체중 kg" style="flex:1 1 120px" inputmode="decimal"><input id="wD" type="date" style="flex:1 1 150px"><button id="wAdd">기록</button></div>
+<div id="wProg"></div><div id="wList"></div></div></div></div>
+<div id="stkPage" class="fpage" hidden role="dialog" aria-modal="true" aria-labelledby="stkPageT"><div class="fhead"><h2 id="stkPageT">스티커</h2><button class="ghost fx" type="button">닫기</button></div><div class="fbody"><div class="card" id="stk"></div></div></div>
+<div id="syncPage" class="fpage" hidden role="dialog" aria-modal="true" aria-labelledby="syncPageT"><div class="fhead"><h2 id="syncPageT">기록 옮기기</h2><button class="ghost fx" type="button">닫기</button></div><div class="fbody"><div class="card">
+<div class="mut" id="syWhere" style="margin-top:4px"></div>
+<div class="row"><button id="syExp">코드 복사</button><button class="ghost" id="syImp">붙여넣고 합치기</button></div>
+<textarea id="syBox" rows="3" placeholder="코드 붙여넣기" style="width:100%;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink);font:13px/1.4 monospace;resize:vertical"></textarea>
+<div class="mut" id="syMsg"></div>
+</div></div></div>
 <div id="dcalPage" class="fpage" hidden role="dialog" aria-modal="true" aria-labelledby="dcalT"><div class="fhead"><div><h2 id="dcalT">식단 캘린더</h2><span class="mut fsub"></span></div><button class="ghost fx" type="button">닫기</button></div><div class="fbody"><div class="card" id="dcal"></div></div></div>
 <div id="diagPage" class="fpage" hidden role="dialog" aria-modal="true" aria-labelledby="diagT"><div class="fhead"><div><h2 id="diagT">진단</h2><span class="mut fsub"></span></div><button class="ghost fx" type="button">닫기</button></div><div class="fbody"><div class="card coach" id="diag"></div></div></div>
 <div id="recoPage" class="fpage" hidden role="dialog" aria-modal="true" aria-labelledby="recoT"><div class="fhead"><div><h2 id="recoT">식단 추천</h2><span class="mut fsub"></span></div><button class="ghost fx" type="button">닫기</button></div><div class="fbody"><div class="card coach" id="reco"></div></div></div>
@@ -650,6 +647,8 @@ function renderGoal(){
   +kv('기초대사량 (BMR)',`${r0(t.bmr).toLocaleString()} kcal`)+kv('유지 칼로리 (TDEE)',`${r0(t.tdee).toLocaleString()} kcal`)
   +kv('주당 체중 변화',t.wk?`${t.wk>0?'+':''}${r1(t.wk)} kg`:'거의 유지')+kv('목표까지 예상',t.weeks?`약 ${Math.ceil(t.weeks)}주`:p.pur==='recomp'?'체중보다 체성분 변화 중심':'—')
   +kv('BMI 현재 → 목표',`${r1(t.bmi)} → ${r1(t.gbmi)}`);
+ {const pp=profile||SAMPLE;$('#gmTgt').textContent=`${r0(t.kcal).toLocaleString()} kcal · 단 ${r0(t.P)}g${t.warn.length?' · 주의 '+t.warn.length:''}`;$('#gmInfo').textContent=`${pp.sex==='m'?'남':'여'} ${pp.age}세 · ${pp.h}cm · ${pp.w}kg${profile?'':' (예시)'}`;$('#gmSync').textContent=synced?'claude.ai ↔ 웹':'웹 ↔ claude.ai';
+  const ws=weights.slice().sort((a,b)=>a.d<b.d?-1:1);$('#gmWt').textContent=`${ws.length?'현재 '+ws[ws.length-1].v:'시작 '+pp.w}kg → 목표 ${pp.gw}kg`}
  $('#gWarn').innerHTML=t.warn.map(w=>`<div class="warn">${esc(w)}</div>`).join('');
  const ws=weights.slice().sort((a,b)=>a.d<b.d?-1:1),start=ws.length?ws[0].v:p.w,cur=ws.length?ws[ws.length-1].v:p.w,tot=p.gw-start,pc=tot?cl((cur-start)/tot*100,0,100):100;
  $('#wProg').innerHTML=`<div class="prog"><div style="width:${pc}%"></div></div><div class="row mut" style="justify-content:space-between"><span>시작 ${start}kg</span><span>현재 ${cur}kg · ${r0(pc)}%</span><span>목표 ${p.gw}kg</span></div>`;
@@ -879,7 +878,7 @@ const BADGE=[['첫 기록','var(--butter)','star',s=>s.act.size>=1],['3일 연�
  ['첫 운동','var(--mint)','dumb',s=>s.woDays>=1],['운동 10일','var(--mint)','dumb',s=>s.woDays>=10],['운동 30일','var(--sky)','medal',s=>s.woDays>=30],['단백질 7일','var(--lav)','egg',s=>s.pDays>=7],
  ['체중 5회','var(--peach)','heart',s=>s.wN>=5],['목표 절반','var(--mint)','leaf',s=>s.prog>=50],['목표 달성','var(--butter)','trophy',s=>s.prog>=100]];
 function renderStickers(){const s=stats(),got=BADGE.filter(b=>b[3](s)).length;
- $('#stk').innerHTML=`<h3>스티커 <span class="pill">${got}/${BADGE.length}</span></h3><div class="stk">${BADGE.map(b=>`<div class="${b[3](s)?'':'lock'}">${STK(b[1],SP[b[2]])}<span>${b[0]}</span></div>`).join('')}</div>`}
+ $('#gmStk').textContent=`${got}/${BADGE.length}개`;$('#stk').innerHTML=`<div class="stk" style="margin-top:0">${BADGE.map(b=>`<div class="${b[3](s)?'':'lock'}">${STK(b[1],SP[b[2]])}<span>${b[0]}</span></div>`).join('')}</div>`}
 
 /* ---------- nutrition auto search ---------- */
 let sampleFn=null,sampleWeb=false,lastAuto=[];
@@ -1128,8 +1127,8 @@ function openEx(n){const I=EXI[n],e=EXR.find(x=>x.n===n);if(!I||!e)return;
  $('#exSheet').hidden=false;document.body.style.overflow='hidden';$('#exX').focus()}
 function closeEx(){$('#exSheet').hidden=true;document.body.style.overflow=openPg()?'hidden':''}
 let pageFrom=null;const openPg=()=>document.querySelector('.fpage:not([hidden])');
-function openPage(id,from){if(id==='dexPage')renderDex();else if(['setPage','guidePage'].includes(id))renderWset();else if(id==='dcalPage'){dcalM=pd(day);dcalM.setDate(1);renderDietCal()}else renderToday();const fs=document.querySelector('#'+id+' .fsub');if(fs)fs.textContent=$('#dLbl').textContent;const pg=document.getElementById(id);pg.hidden=false;pg.scrollTop=0;document.body.style.overflow='hidden';pageFrom=from||null;pg.querySelector('.fx').focus()}
-function closePage(){const pg=openPg();if(!pg)return;pg.hidden=true;document.body.style.overflow='';if(pageFrom)pageFrom.focus();renderWorkout();renderToday()}
+function openPage(id,from){if(id==='dexPage')renderDex();else if(['setPage','guidePage'].includes(id))renderWset();else if(['tgtPage','infoPage','wtPage','stkPage','syncPage'].includes(id))renderGoal();else if(id==='dcalPage'){dcalM=pd(day);dcalM.setDate(1);renderDietCal()}else renderToday();const fs=document.querySelector('#'+id+' .fsub');if(fs)fs.textContent=$('#dLbl').textContent;const pg=document.getElementById(id);pg.hidden=false;pg.scrollTop=0;document.body.style.overflow='hidden';pageFrom=from||null;pg.querySelector('.fx').focus()}
+function closePage(){const pg=openPg();if(!pg)return;pg.hidden=true;document.body.style.overflow='';if(pageFrom)pageFrom.focus();renderWorkout();renderToday();if(location.hash==='#goal')renderGoal()}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-page]');if(o){openPage(o.dataset.page,o);return}if(e.target.closest('.fx'))closePage()});
 $('#exX').onclick=closeEx;$('#exSheet').onclick=e=>{if(e.target.id==='exSheet')closeEx()};addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#exSheet').hidden)closeEx();else if(openPg())closePage()});
 let dexG='전체';
