@@ -790,7 +790,6 @@ function renderWorkout(){
  $('#week').innerHTML=cells.map((c,i)=>{const rec=partsOf(c.lg);return `<button class="${c.w.type==='REST'&&!rec.length?'rest':''} ${c.s===today?'today':''} ${c.stt==='skip'?'miss':c.stt==='done'?'okd':''} ${c.w.makeup?'mk':''}" data-wd="${c.s}" aria-pressed="${c.s===wDate}"><small>${WD[i]}</small><b>${c.d.getDate()}</b><span>${esc(rec.length&&c.w.type==='REST'?rec[0]:c.w.sh)}</span>${c.w.items.length?`<div class="dots"><i style="width:${c.done/c.w.items.length*100}%"></i></div>`:''}</button>`}).join('');
  const w=workoutFor(wDate),lg=wl(wDate),d=pd(wDate),plan=w.items.map(x=>x.n),rec=partsOf(lg),dn=plan.filter(p=>lg.d[p]).length,past=wDate<=today;
  let h=`<h2>${d.getMonth()+1}월 ${d.getDate()}일 (${WD[mon(wDate)]})</h2><div class="mut" style="margin-top:2px">${plan.length?`계획 · ${esc(w.title)}`:'쉬는 날'}${rec.length?` · 기록 ${esc(rec.join('·'))}`:''}</div>`;
- h+=(w.notes||[]).map(n=>`<div class="adj">${esc(n)}</div>`).join('');
  h+=`<div class="chips parts">${PARTS.map(p=>`<button type="button" data-pt="${p}" class="${plan.includes(p)?'pl':''}" aria-pressed="${!!lg.d[p]}">${p}</button>`).join('')}</div>`;
  if(past&&plan.length)h+=`<div class="row pact"><button type="button" data-st="plan"${dn===plan.length?' disabled':''}>계획대로 했어요</button><button type="button" class="ghost" data-st="skip">${lg.st==='skip'?'못 했어요 ✓':'못 했어요'}</button></div>`;
  else if(!plan.length)h+=`<div class="mut" style="margin-top:10px">${['cut','keep'].includes((profile||SAMPLE).pur)?'가볍게 걷기 30분 · 운동했다면 부위를 눌러 기록':'푹 쉬기 · 운동했다면 부위를 눌러 기록'}</div>`;
